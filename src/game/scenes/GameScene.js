@@ -263,7 +263,7 @@ export default class GameScene extends Phaser.Scene {
     } else if (this.state === 'tally' && this.time.now >= this.tapOkAt) {
       this.nextLevel();
     } else if (this.state === 'gameover' && this.time.now >= this.tapOkAt) {
-      this.scene.restart({ fresh: true });
+      this.toTitle();
     }
   }
 
@@ -394,11 +394,20 @@ export default class GameScene extends Phaser.Scene {
     o(centerText(this, 156, score6(this.run.score), TEXT.number));
     o(centerText(this, 184, 'HI-SCORE', TEXT.label));
     o(centerText(this, 196, score6(store.getHiScore()), TEXT.number));
-    const tap = o(centerText(this, 248, 'TAP TO PLAY', TEXT.message)).setVisible(false);
+    const tap = o(centerText(this, 248, 'TAP TO CONTINUE', TEXT.message)).setVisible(false);
     this.tapOkAt = this.time.now + 1000;
     this.time.delayedCall(1000, () => {
       blink(this, tap);
     });
+    // Like an arcade machine: after a few seconds, back to the title screen.
+    this.time.delayedCall(6000, () => this.toTitle());
+  }
+
+  toTitle() {
+    if (this.leaving) return;
+    this.leaving = true;
+    sound.stopMusic();
+    this.scene.start('title');
   }
 
   // ---------- helipad ----------

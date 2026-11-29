@@ -6,6 +6,7 @@ import { store } from '../store.js';
 import { sound } from '../sound.js';
 import { spriteCanvas } from '../../kit/pixels.js';
 import { ICON_MUSIC, ICON_SPEAKER, offVersion } from '../../kit/icons.js';
+import { createTitleDemo } from './titleDemo.js';
 
 export default class TitleScene extends Phaser.Scene {
   constructor() {
@@ -16,16 +17,19 @@ export default class TitleScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(PAL.black);
 
     // Placeholder title (the real chunky logo comes in milestone 2).
-    for (const [y, word] of [[72, 'ROTOR'], [104, 'RESCUE']]) {
+    for (const [y, word] of [[48, 'ROTOR'], [80, 'RESCUE']]) {
       const shadow = centerText(this, y + 3, word, PAL.red, 24);
       shadow.x += 3;
       centerText(this, y, word, PAL.yellow, 24);
     }
 
-    centerText(this, 168, 'HI-SCORE', TEXT.label);
-    centerText(this, 180, score6(store.getHiScore()), TEXT.number);
+    // Mini demo between the title and the hi-score.
+    this.demo = createTitleDemo(this, 118, 200);
 
-    const tap = centerText(this, 232, 'TAP TO PLAY', TEXT.message);
+    centerText(this, 216, 'HI-SCORE', TEXT.label);
+    centerText(this, 228, score6(store.getHiScore()), TEXT.number);
+
+    const tap = centerText(this, 260, 'TAP TO PLAY', TEXT.message);
     // Blink about twice per second.
     blink(this, tap);
 
@@ -74,5 +78,9 @@ export default class TitleScene extends Phaser.Scene {
     };
     this.input.on('pointerdown', start);
     this.input.keyboard?.on('keydown-SPACE', () => start());
+  }
+
+  update(time, delta) {
+    this.demo.update(time, Math.min(delta / 1000, 0.05));
   }
 }
