@@ -2,7 +2,7 @@
 // everything specific to this game lives in src/game.
 import { createArcadeGame } from './kit/page.js';
 import { GAME_W, GAME_H, DEV_TOOLS } from './game/config.js';
-import { tune } from './game/tuning.js';
+import { tune, PRESETS } from './game/tuning.js';
 import { stats } from './game/store.js';
 import { sound } from './game/sound.js';
 import BootScene from './game/scenes/BootScene.js';
@@ -25,6 +25,7 @@ async function start() {
       const { mountTunePanel } = await import('./kit/dev/tunePanel.js');
       mountTunePanel(tune, {
         soundCheck: { info: () => sound.debugInfo(), beep: () => sound.testBeep() },
+        presets: PRESETS,
         // eslint-disable-next-line no-undef
         build: typeof __BUILD__ !== 'undefined' ? __BUILD__ : 'dev',
         onRestart: () => {

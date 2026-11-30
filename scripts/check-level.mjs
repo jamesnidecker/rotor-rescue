@@ -52,12 +52,18 @@ for (const level of LEVELS) {
   const cases = [
     ['default tuning, input every 0.10 s', DEFAULT_TUNING, 0.1],
     ['default tuning, input every 0.15 s', DEFAULT_TUNING, 0.15],
+    ['default tuning, slow tapper (every 0.2 s)', DEFAULT_TUNING, 0.2],
     ['hitbox 100%, input every 0.10 s', { ...DEFAULT_TUNING, hitboxPct: 100 }, 0.1],
     ['hover limit 1 (time per hold)', { ...DEFAULT_TUNING, hoverLimitMode: 1 }, 0.1],
     ['hover limit 2 (gauge)', { ...DEFAULT_TUNING, hoverLimitMode: 2 }, 0.1],
   ];
   for (const [name, t, dec] of cases) {
-    const r = run(level, t, dec, 400);
+    // The search is a bit random; try up to 3 times and keep the best result.
+    let r = run(level, t, dec, 400);
+    for (let tries = 1; tries < 3 && r.bestRescued < r.total; tries++) {
+      const again = run(level, t, dec, 600);
+      if (again.bestRescued > r.bestRescued) r = again;
+    }
     const line = `Level ${level.id} (${name}): ${r.finishable ? 'finishable' : 'NOT FINISHABLE'}, best rescue ${r.bestRescued}/${r.total}`;
     console.log(line);
     if (!r.finishable || r.bestRescued < r.total) ok = false;

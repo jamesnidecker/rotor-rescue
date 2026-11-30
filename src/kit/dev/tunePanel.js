@@ -5,6 +5,7 @@ import { copyText } from './clipboard.js';
 // opts.onRestart (optional): adds a "Restart game" button.
 // opts.build (optional): build label shown at the top.
 // opts.soundCheck (optional): { info() -> object, beep() } adds a sound check box.
+// opts.presets (optional): { name: { key: value } } adds one button per preset.
 export function mountTunePanel(tune, opts = {}) {
   const { spec: TUNING_SPEC, values: tuning } = tune;
   const toggle = document.createElement('button');
@@ -66,6 +67,17 @@ export function mountTunePanel(tune, opts = {}) {
     note.textContent = 'Defaults restored';
   });
   if (opts.onRestart) mk('Restart game', () => opts.onRestart());
+  for (const [name, vals] of Object.entries(opts.presets || {})) {
+    mk(name, () => {
+      Object.assign(tuning, vals);
+      tune.save();
+      for (const s of TUNING_SPEC) {
+        inputs[s.key].value = tuning[s.key];
+        outputs[s.key].textContent = fmt(s, tuning[s.key]);
+      }
+      note.textContent = `${name} set`;
+    });
+  }
   mk('Close', () => setOpen(false));
   actions.appendChild(note);
   panel.prepend(actions);
