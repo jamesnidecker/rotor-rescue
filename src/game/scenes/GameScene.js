@@ -17,7 +17,8 @@ import {
 } from '../config.js';
 import { tuning } from '../tuning.js';
 import { store, stats } from '../store.js';
-import { getLevel } from '../levels/index.js';
+import { getLevel, LEVELS } from '../levels/index.js';
+import { DEV_TOOLS } from '../config.js';
 import { buildWorld, checkCrash, checkPickups, reachedHelipad, pastLevelEnd, applyCeiling, PERSON_W, PERSON_H } from '../world.js';
 import { createHeli, press, release, stepHeli } from '../physics.js';
 import { lifeIcon, personIcon } from '../icons.js';
@@ -34,6 +35,13 @@ const MENU_DEPTH = 250; // score screen, game over
 const PAUSE_DEPTH = 260; // pause menu: above everything except the crash flash
 const FLASH_DEPTH = 300;
 
+// Test shortcut: ?level=2 starts a new game at level 2 (developer tools only).
+function startLevel() {
+  if (!DEV_TOOLS) return 1;
+  const n = Number(new URLSearchParams(window.location.search).get('level'));
+  return Number.isInteger(n) && n >= 1 && n <= LEVELS.length ? n : 1;
+}
+
 export default class GameScene extends Phaser.Scene {
   constructor() {
     super('game');
@@ -41,7 +49,7 @@ export default class GameScene extends Phaser.Scene {
 
   init(data) {
     // A "run" = one game from 3 lives to GAME OVER. Score is one running total.
-    this.run = data.fresh || !data.run ? { score: 0, lives: START_LIVES, level: 1 } : data.run;
+    this.run = data.fresh || !data.run ? { score: 0, lives: START_LIVES, level: startLevel() } : data.run;
   }
 
   create() {
@@ -503,7 +511,9 @@ export default class GameScene extends Phaser.Scene {
   nextLevel() {
     if (this.leaving) return;
     this.leaving = true;
-    // Only level 1 exists for now, so this restarts level 1 (score and lives kept).
+    // On to the next level (score and lives kept). After the last level that
+    // exists, back to level 1 (later: "LOOP 2", a bit faster — design doc §7).
+    this.run.level = (this.run.level % LEVELS.length) + 1;
     this.scene.restart({ run: this.run });
   }
 

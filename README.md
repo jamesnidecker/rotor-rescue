@@ -9,6 +9,7 @@ Fly over the city, pick people up from the rooftops and land on the helipad.
 - **Tuning panel:** https://jamesnidecker.github.io/rotor-rescue/?tune=1
 - **Playtest stats:** https://jamesnidecker.github.io/rotor-rescue/?stats=1
 - **Art & sound picks (milestone 2):** https://jamesnidecker.github.io/rotor-rescue/preview.html
+- **Start at a level (testing):** https://jamesnidecker.github.io/rotor-rescue/?level=2 (combine: `?level=2&tune=1`)
 
 Tap = up a little · hold = hover · let go = drop. On a computer, the mouse
 button or the space bar is your finger (Esc or P pauses).
@@ -49,6 +50,13 @@ npm run check
 
 checks that every level can be finished and every person can be saved with the
 default tuning.
+
+```bash
+npm run levels
+```
+
+prints how tight each rescue is per level (dive and climb room), to compare
+levels: later levels should be tighter.
 
 ## How the code is organised
 

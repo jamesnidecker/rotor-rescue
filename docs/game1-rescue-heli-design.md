@@ -1,6 +1,6 @@
 # Rotor Rescue — Game Design
 
-**Version:** 0.16 · 2026-11-29
+**Version:** 0.17 · 2026-11-30
 **Studio:** 8Blip Arcade
 **App Store title:** Rotor Rescue · **Subtitle (proposal):** 8-bit Heli Rescue Arcade
 **Replaces:** the dodge game as game #1 (the dodge game moves to "later")
@@ -213,6 +213,7 @@ Each update: new location(s), one new obstacle type, one new music track, new se
 | 0.7 | 2026-11-23 | Locked: 10 levels per update, cap 42. Level 12 is a neon futuristic city finale. |
 | 0.8 | 2026-11-23 | Name locked: Rotor Rescue. Build brief for milestone 1 written. |
 | 0.9 | 2026-11-23 | Locked: portrait, iPad arcade cabinet frame. Added difficulty target with measurable playtest targets, sawtooth curve and a local-only playtest stats screen. Copied into the repo's `docs/` folder on 2026-11-24; build order now lives in the playbook. |
+| 0.17 | 2026-11-30 | Level 2 "City, afternoon" built (narrower gaps, shorter dives, a narrower canyon; music Happy Heli). Levels now follow each other (1 → 2 → back to 1 for now). Flying made softer for the 7-year-old (difficulty comes from the levels, physics stays the same everywhere). |
 | 0.16 | 2026-11-29 | Changed (Jozo): after GAME OVER the game returns to the title screen (by itself after ~6 s, or sooner with a tap), like an arcade machine, instead of restarting level 1 directly. Added a mini attract demo on the title screen: on the black background the helicopter flies over a few rooftops and picks up waving people (+100), scripted and looping. The full attract mode (§8) stays planned for later. |
 | 0.15 | 2026-11-28 | Kids' picks: bump "Soft thud", helipad reward tune "Happy landing", details on: far-away birds (soft blue silhouettes), cars on the road, blinking antenna lights. Balloon, blimp and windows switching on stay off (kept on the picks page). |
 | 0.14 | 2026-11-28 | Living-city details to pick on the picks page (each on/off): far-away birds, hot-air balloon, blimp, cars on the road, blinking antenna lights, windows switching on. Rule: background details are small, soft and far away and can never be crashed into, so they never look like obstacles; real birds to dodge (level 7+) must look clearly different (bigger, darker, in front). |

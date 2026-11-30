@@ -63,6 +63,7 @@ Jozo: "I love this way of working and how I can pick and choose." Keep this for 
 | Play link | Just play | Plain words: "drops too fast", "kids loved it" |
 | `?tune=1` | Sliders for the feel (gravity, lift, speed, hitbox…), change while playing, Restart button, build number at the top | **Copy values** |
 | `?stats=1` | Playtest stats stored on the device: attempts, crashes, where crashes happen | **Copy stats** |
+| `?level=N` | Start a new game at level N (testing a new level without flying the ones before) | — |
 | `preview.html` | The picks page: 2–3 versions of every art piece, sound and music track, side by side, with a live scene | **Copy my picks** + notes |
 
 **Picking rules**
@@ -77,6 +78,8 @@ Jozo: "I love this way of working and how I can pick and choose." Keep this for 
 - A new version can take a few minutes to show up on a phone (browser cache). Close the tab and reopen; the build number in `?tune=1` shows which version is running
 - On iPhone, sound needs the silent switch off and starts only after the first tap (browser rule)
 - Claude tests every change in an emulated iPhone before pushing, including several rounds in a row (land twice, restart, game over twice), pause in every screen, and the dev panels open. Bugs found by Jozo become part of that routine
+- Difficulty in numbers: `npm run levels` reports how much room each rescue gives (dive down / climb out). Level 2 came out about 40% tighter than level 1. A simulated "sloppy player" was tried and dropped: too crude, its numbers misled. Real kids + the `?stats=1` crash strip stay the judge
+- Too soft is not easier: with a very soft drop, the deep-gap rescue in level 1 became impossible (`npm run check` caught it)
 - Plain words work best for feedback: "more of an exploding sound, bigger impact" is perfect
 
 ## Level design: Nintendo's 4 steps
