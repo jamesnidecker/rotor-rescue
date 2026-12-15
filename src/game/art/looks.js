@@ -39,7 +39,7 @@ export const LOOKS = {
 
 // Afternoon sky versions (picks page). A level file can set its own sky
 // with level.sky; otherwise the look's sky is used.
-export const AFTERNOON_SKIES = ['D', 'E', 'C'];
+export const AFTERNOON_SKIES = ['F', 'D', 'E', 'C'];
 
 export function lookOf(level) {
   const look = LOOKS[level.look] || LOOKS.morning;

@@ -10,8 +10,9 @@ export default {
   name: 'CITY AFTERNOON',
   start: { x: 40, y: 150 },
   music: 'happyHeli',
-  // Afternoon look: A, B or C (picks page). A until Jozo and the kids choose.
-  look: 'afternoonA',
+  // Afternoon look picked by Jozo and the kids (2026-12-15): B Warm bricks, plain sky.
+  look: 'afternoonB',
+  sky: 'C',
   length: 2760,
 
   buildings: [

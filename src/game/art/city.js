@@ -132,6 +132,20 @@ export const SKIES = {
       ditherGradient(ctx, 0, top, w, Math.round(h * 0.7), HEX.royalBlue, HEX.skyBlue);
     },
   },
+  F: {
+    name: 'Soft bands',
+    note: 'A calm band of darker blue at the top, a very short soft edge, then plain sky blue (far fewer dots)',
+    draw(ctx, w, top, bottom) {
+      const h = bottom - top;
+      ctx.fillStyle = HEX.skyBlue;
+      ctx.fillRect(0, top, w, h);
+      const band = Math.round(h * 0.16);
+      ctx.fillStyle = HEX.royalBlue;
+      ctx.fillRect(0, top, w, band);
+      // short soft edge: 3, 2, 1 in 4 pixels blue, two rows each
+      [3, 2, 1].forEach((level, i) => ditherRect(ctx, 0, top + band + i * 2, w, 2, HEX.skyBlue, HEX.royalBlue, level));
+    },
+  },
   E: {
     name: 'Deep blue + haze',
     note: 'The deep afternoon blue, with thin haze lines low behind the far skyline',
