@@ -25,6 +25,7 @@ import { lifeIcon, personIcon } from '../icons.js';
 import { sound } from '../sound.js';
 import { CHOICES } from '../choices.js';
 import { levelArt, skyCanvas, skylineCanvas, cloudsCanvas, BG_REPEAT } from '../art/level.js';
+import { lookOf } from '../art/looks.js';
 import { birdFlock, makeCars, carX, antennaLightOn } from '../art/details.js';
 import { spriteCanvas } from '../../kit/pixels.js';
 
@@ -96,13 +97,15 @@ export default class GameScene extends Phaser.Scene {
     // sky, a soft far skyline (30% speed) and clouds (10% speed + a slow drift).
     const tex = (key, make) => (this.textures.exists(key) ? key : (this.textures.addCanvas(key, make()), key));
     const bg = (key) => this.add.image(0, 0, key).setOrigin(0).setScrollFactor(0);
-    bg(tex(`sky-${CHOICES.sky}`, () => skyCanvas(CHOICES.sky, HUD_H, GROUND_Y))).setDepth(-30);
-    this.skylineImg = bg(tex('skyline', skylineCanvas)).setDepth(-20);
-    this.cloudsImg = bg(tex(`clouds-${CHOICES.clouds}`, () => cloudsCanvas(CHOICES.clouds))).setDepth(-10).setY(HUD_H);
+    // The level's look (palette swap): sky, clouds, skyline, building colours.
+    const look = lookOf(getLevel(this.run.level));
+    bg(tex(`sky-${look.sky}`, () => skyCanvas(look.sky, HUD_H, GROUND_Y))).setDepth(-30);
+    this.skylineImg = bg(tex(`skyline-${look.skyline}`, () => skylineCanvas(look.skyline))).setDepth(-20);
+    this.cloudsImg = bg(tex(`clouds-${look.clouds}`, () => cloudsCanvas(look.clouds))).setDepth(-10).setY(HUD_H);
 
     // The level itself (buildings, helipad, ground) as one picture.
-    const art = levelArt(this.world);
-    this.add.image(0, 0, tex(`level-${this.world.id}`, () => art.canvas)).setOrigin(0);
+    const art = levelArt(this.world, look);
+    this.add.image(0, 0, tex(`level-${art.key}`, () => art.canvas)).setOrigin(0);
 
     // Living-city details picked on the picks page (CHOICES.details).
     const on = CHOICES.details;

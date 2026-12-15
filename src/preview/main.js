@@ -17,6 +17,7 @@ import { buildWorld } from '../game/world.js';
 import { getLevel } from '../game/levels/index.js';
 import { levelCanvas } from '../game/art/level.js';
 import { createDetails, DETAILS, SILHOUETTES } from '../game/art/details.js';
+import { LOOKS } from '../game/art/looks.js';
 import { GAME_W, GAME_H, GROUND_Y, HUD_H } from '../game/config.js';
 
 const store = createStore('rotor-rescue.');
@@ -39,77 +40,81 @@ app.append(
   el('p', { className: 'note' }, 'Art & sound picks for level 1. Tap your favourites, then "Copy my picks" at the bottom and paste it to Claude. Sound: turn the silent switch off and the volume up.')
 );
 
-// ---------------------------------------------------------------- live scene
-app.append(el('h2', {}, '1. Live scene'));
-app.append(el('p', { className: 'note' }, 'Level 1 with the new art. The helicopter here flies by itself; it uses the helicopter you pick below.'));
-const scene = el('canvas', { className: 'scene', width: GAME_W, height: GAME_H });
-app.append(scene);
-
-const world = buildWorld(getLevel(1));
-const levelInfo = {};
-const strip = levelCanvas(world, levelInfo);
-const details = createDetails({ width: world.length + GAME_W, ...levelInfo });
-// Background layers: sky (fixed), far skyline (slow), clouds (slower still).
-const sky = el('canvas', { width: GAME_W, height: GAME_H });
-const skyline = el('canvas', { width: 900, height: GAME_H });
-drawSkyline(skyline.getContext('2d'), 900, GROUND_Y, 7);
-const clouds = el('canvas', { width: 900, height: 140 });
-function redrawBackground() {
-  const sg = sky.getContext('2d');
-  sg.clearRect(0, 0, GAME_W, GAME_H);
-  drawSky(sg, GAME_W, HUD_H, GROUND_Y, picks.sky);
-  const cg = clouds.getContext('2d');
-  cg.clearRect(0, 0, 900, 140);
-  drawClouds(cg, picks.clouds);
-}
-redrawBackground();
-
-function safeHeight(x) {
-  let top = 190; // open sky: cruise at a comfortable height
-  for (const s of world.solids) if (s.x < x + 40 && s.x + s.w > x - 6) top = Math.min(top, s.y);
-  return Math.max(HUD_H + 16, top - 26);
-}
-let heliX = 30;
-let heliY = 150;
-let last = performance.now();
-function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
-  heliX += 60 * dt;
-  if (heliX > world.pad.x + 20) heliX = 30;
-  heliY += (safeHeight(heliX) + Math.sin(now / 400) * 3 - heliY) * Math.min(1, dt * 3);
-  const cam = Math.max(0, Math.min(world.length - GAME_W, Math.round(heliX - 40)));
-  const g = scene.getContext('2d');
-  g.imageSmoothingEnabled = false;
-  g.drawImage(sky, 0, 0);
-  const cx = Math.round(now / 1000 * 4 + cam * 0.1) % 720;
-  g.drawImage(clouds, -cx, HUD_H);
-  g.drawImage(clouds, 720 - cx, HUD_H);
-  const sx = Math.round(cam * 0.3) % 720;
-  g.drawImage(skyline, -sx, 0);
-  g.drawImage(skyline, 720 - sx, 0);
-  details.drawFar(g, picks.details, cam, now / 1000, picks.silhouettes);
-  g.drawImage(strip, -cam, 0);
-  details.drawNear(g, picks.details, cam, now / 1000);
-  const wave = Math.floor(now / 350) % 2;
-  for (const p of world.people) {
-    drawSprite(g, PERSON_FRAMES[(wave + p.id) % 2], Math.round(p.x - cam - 0.5), p.roofY - 7);
+// ---------------------------------------------------------------- live scenes
+// A self-flying preview of a level. getLook() says how it should look now.
+function liveScene(levelId, getLook) {
+  const canvas = el('canvas', { className: 'scene', width: GAME_W, height: GAME_H });
+  const world = buildWorld(getLevel(levelId));
+  let looks = '';
+  let strip, sky, skyline, clouds, details;
+  function rebuild(look) {
+    const info = {};
+    strip = levelCanvas(world, info, look);
+    details = createDetails({ width: world.length + GAME_W, ...info });
+    sky = el('canvas', { width: GAME_W, height: GAME_H });
+    drawSky(sky.getContext('2d'), GAME_W, HUD_H, GROUND_Y, look.sky);
+    skyline = el('canvas', { width: 900, height: GAME_H });
+    drawSkyline(skyline.getContext('2d'), 900, GROUND_Y, 7, look.skyline);
+    clouds = el('canvas', { width: 900, height: 140 });
+    drawClouds(clouds.getContext('2d'), look.clouds);
   }
-  // blinking helipad lights
-  if (Math.floor(now / 500) % 2) {
-    g.fillStyle = HEX.yellow;
-    for (let lx = world.pad.x + 2; lx < world.pad.x + world.pad.w - 2; lx += 12) g.fillRect(lx - cam, world.pad.y + 1, 2, 2);
+  const safeHeight = (x) => {
+    let top = 190; // open sky: cruise at a comfortable height
+    for (const s of world.solids) if (s.x < x + 40 && s.x + s.w > x - 6) top = Math.min(top, s.y);
+    return Math.max(HUD_H + 16, top - 26);
+  };
+  let heliX = 30;
+  let heliY = 150;
+  let last = performance.now();
+  function frame(now) {
+    const look = getLook();
+    const key = JSON.stringify(look);
+    if (key !== looks) {
+      looks = key;
+      rebuild(look);
+    }
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    heliX += 60 * dt;
+    if (heliX > world.pad.x + 20) heliX = 30;
+    heliY += (safeHeight(heliX) + Math.sin(now / 400) * 3 - heliY) * Math.min(1, dt * 3);
+    const cam = Math.max(0, Math.min(world.length - GAME_W, Math.round(heliX - 40)));
+    const g = canvas.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    g.drawImage(sky, 0, 0);
+    const cx = Math.round((now / 1000) * 4 + cam * 0.1) % 720;
+    g.drawImage(clouds, -cx, HUD_H);
+    g.drawImage(clouds, 720 - cx, HUD_H);
+    const sx = Math.round(cam * 0.3) % 720;
+    g.drawImage(skyline, -sx, 0);
+    g.drawImage(skyline, 720 - sx, 0);
+    details.drawFar(g, picks.details, cam, now / 1000, picks.silhouettes);
+    g.drawImage(strip, -cam, 0);
+    details.drawNear(g, picks.details, cam, now / 1000);
+    const wave = Math.floor(now / 350) % 2;
+    for (const p of world.people) {
+      drawSprite(g, PERSON_FRAMES[(wave + p.id) % 2], Math.round(p.x - cam - 0.5), p.roofY - 7);
+    }
+    if (Math.floor(now / 500) % 2) {
+      g.fillStyle = HEX.yellow;
+      for (let lx = world.pad.x + 2; lx < world.pad.x + world.pad.w - 2; lx += 12) g.fillRect(lx - cam, world.pad.y + 1, 2, 2);
+    }
+    drawSprite(g, HELICOPTERS[picks.heli].frames[Math.floor(now / 60) % 2], Math.round(heliX - cam), Math.round(heliY));
+    g.fillStyle = HEX.black; // HUD bar placeholder
+    g.fillRect(0, 0, GAME_W, HUD_H);
+    g.fillStyle = HEX.darkGrey;
+    g.fillRect(0, HUD_H - 1, GAME_W, 1);
+    requestAnimationFrame(frame);
   }
-  const heli = HELICOPTERS[picks.heli];
-  drawSprite(g, heli.frames[Math.floor(now / 60) % 2], Math.round(heliX - cam), Math.round(heliY));
-  // HUD bar placeholder (the real HUD stays as it is now)
-  g.fillStyle = HEX.black;
-  g.fillRect(0, 0, GAME_W, HUD_H);
-  g.fillStyle = HEX.darkGrey;
-  g.fillRect(0, HUD_H - 1, GAME_W, 1);
   requestAnimationFrame(frame);
+  return canvas;
 }
-requestAnimationFrame(frame);
+
+app.append(el('h2', {}, '1. Live scene — level 1'));
+app.append(el('p', { className: 'note' }, 'Level 1 with the new art. The helicopter here flies by itself; it uses the helicopter you pick below.'));
+const scene = liveScene(1, () => ({ ...LOOKS.morning, sky: picks.sky, clouds: picks.clouds }));
+app.append(scene);
+const redrawBackground = () => {}; // the live scenes redraw themselves when a pick changes
 
 // ---------------------------------------------------------------- helicopters
 app.append(el('h2', {}, '2. Helicopter'));
@@ -181,6 +186,27 @@ for (const [k, d] of Object.entries(DETAILS)) {
 }
 app.append(detailRow);
 pickRow('4c. How far-away things look', 'For the birds, balloon and blimp. Switch them on above, then tap a style: the live scene changes.', SILHOUETTES, 'silhouettes');
+
+// ---------------------------------------------------------------- level 2 look
+app.append(el('h2', {}, 'Level 2 — city, afternoon: the look'));
+app.append(el('p', { className: 'note' }, 'Same buildings and same difficulty as now; only the colours and the sky change. Tap a look: the level 2 scene below changes.'));
+const level2Looks = { A: LOOKS.afternoonA, B: LOOKS.afternoonB, C: LOOKS.afternoonC };
+{
+  const row = el('div', { className: 'row' });
+  for (const [k, o] of Object.entries(level2Looks)) {
+    const card = el('div', { className: 'card' }, el('div', {}, el('b', {}, o.name)), el('div', { className: 'sub' }, o.note));
+    card.dataset.group = 'level2Look';
+    card.dataset.key = k;
+    card.addEventListener('click', () => {
+      picks.level2Look = k;
+      savePicks();
+      refresh();
+    });
+    row.append(card);
+  }
+  app.append(row);
+  app.append(liveScene(2, () => level2Looks[picks.level2Look || 'A']));
+}
 
 // ---------------------------------------------------------------- people & city
 app.append(el('h2', {}, '5. People and buildings'));
@@ -280,6 +306,7 @@ copyBtn.addEventListener('click', async () => {
     `helicopter: ${picks.heli} (${HELICOPTERS[picks.heli].name})`,
     ...Object.entries(SFX).map(([k, s]) => `${k}: ${picks[k] ? `${picks[k]} (${s[picks[k]].name})` : '-'}`),
     `sky: ${picks.sky} (${SKIES[picks.sky].name})`,
+    `level 2 look: ${level2Looks[picks.level2Look || 'A'].name}${picks.level2Look ? '' : ' (not picked yet)'}`,
     `far-away style: ${SILHOUETTES[picks.silhouettes]?.name}`,
     `details on: ${Object.entries(DETAILS).filter(([k]) => picks.details[k]).map(([, d]) => d.name).join(', ') || 'none'}`,
     `clouds: ${picks.clouds} (${CLOUDS[picks.clouds].name})`,

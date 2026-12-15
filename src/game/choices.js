@@ -5,8 +5,7 @@ import { TITLE_THEMES } from './audio/titleTheme.js';
 
 export const CHOICES = {
   heli: 'B', // Bubble
-  sky: 'C', // Plain
-  clouds: 'A', // Puffy
+  // Sky and clouds are now set per level, in its look (src/game/art/looks.js).
   theme: 3, // Draft 3 — Sunny
   // Living-city details (picks page 2026-11-28)
   details: { birds: true, cars: true, antennaLights: true, balloon: false, blimp: false, windows: false },

@@ -15,6 +15,7 @@ export default {
   // Music while flying: name of an in-level track (src/game/audio/levelMusic.js).
   // Level 1 = Sky Patrol; Happy Heli is reserved for level 2 (Jozo, 2026-11-26).
   music: 'skyPatrol',
+  look: 'morning', // src/game/art/looks.js
   length: 2800,
 
   buildings: [

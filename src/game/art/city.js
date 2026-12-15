@@ -5,17 +5,36 @@ import { ditherRect, ditherGradient, pixelCircle, seeded } from '../../kit/pixel
 // Rule: everything you can crash into is clear and strong; the background is
 // soft and low in contrast, so it can never be mistaken for an obstacle.
 
-const SHADES = [
-  { body: HEX.midGrey, lit: HEX.lightGrey, dark: HEX.darkGrey },
-  { body: HEX.lightGrey, lit: HEX.white, dark: HEX.midGrey },
-  { body: HEX.darkGrey, lit: HEX.midGrey, dark: HEX.black },
-];
+// Building colour sets (per level "look"). Each building takes one by its shade.
+export const BUILDING_STYLES = {
+  grey: [
+    { body: HEX.midGrey, lit: HEX.lightGrey, dark: HEX.darkGrey },
+    { body: HEX.lightGrey, lit: HEX.white, dark: HEX.midGrey },
+    { body: HEX.darkGrey, lit: HEX.midGrey, dark: HEX.black },
+  ],
+  // warm brick buildings mixed with grey ones
+  brick: [
+    { body: HEX.brown, lit: HEX.orange, dark: HEX.darkGrey },
+    { body: HEX.lightGrey, lit: HEX.white, dark: HEX.midGrey },
+    { body: HEX.brown, lit: HEX.orange, dark: HEX.black },
+  ],
+};
+
+// Window colours: [chance, colour] from top to bottom; the rest is the last one.
+export const WINDOW_STYLES = {
+  morning: [[0.12, HEX.white], [0.55, HEX.skyBlue], [1, HEX.royalBlue]], // sky reflections
+  glare: [[0.3, HEX.white], [0.45, HEX.yellow], [0.75, HEX.skyBlue], [1, HEX.royalBlue]], // sun on the glass
+  warm: [[0.2, HEX.yellow], [0.4, HEX.white], [0.7, HEX.royalBlue], [1, HEX.skyBlue]], // warm afternoon light
+};
 
 // One building (x, y = top-left on the canvas, w x h). Windows, edges and a
 // few rooftop details, all from the palette. `seed` keeps it the same each time.
 // `info` (optional) collects window and antenna-light positions, for animation.
-export function drawBuilding(ctx, x, y, w, h, shadeIndex = 0, seed = 1, info = null) {
-  const s = SHADES[shadeIndex % SHADES.length];
+// `look` (optional): { buildings: 'grey' | 'brick', windows: 'morning' | 'glare' | 'warm' }.
+export function drawBuilding(ctx, x, y, w, h, shadeIndex = 0, seed = 1, info = null, look = {}) {
+  const shades = BUILDING_STYLES[look.buildings] || BUILDING_STYLES.grey;
+  const windows = WINDOW_STYLES[look.windows] || WINDOW_STYLES.morning;
+  const s = shades[shadeIndex % shades.length];
   const rnd = seeded(seed * 7919 + w * 31 + h);
   ctx.fillStyle = s.body;
   ctx.fillRect(x, y, w, h);
@@ -30,7 +49,7 @@ export function drawBuilding(ctx, x, y, w, h, shadeIndex = 0, seed = 1, info = n
   for (let wy = y + 6; wy + 3 < y + h - 4; wy += 6) {
     for (let wx = x + 4; wx + 2 < x + w - 3; wx += 5) {
       const r = rnd();
-      ctx.fillStyle = r < 0.12 ? HEX.white : r < 0.55 ? HEX.skyBlue : HEX.royalBlue;
+      ctx.fillStyle = windows.find(([chance]) => r < chance)[1];
       ctx.fillRect(wx, wy, 2, 3);
       if (info) info.windows.push([wx, wy, ctx.fillStyle]);
     }
@@ -101,6 +120,26 @@ export const SKIES = {
         line -= 1;
         gap += 3;
       }
+    },
+  },
+  H: {
+    name: 'Hazy',
+    note: 'Sky blue with thin haze lines low over the city (afternoon)',
+    draw(ctx, w, top, bottom) {
+      const h = bottom - top;
+      ctx.fillStyle = HEX.skyBlue;
+      ctx.fillRect(0, top, w, h);
+      // 80s haze: thin light lines that get closer together towards the horizon.
+      ctx.fillStyle = HEX.lightGrey;
+      // Only low down, behind the far skyline, so it never looks like wires
+      // in the flying area.
+      let y = top + Math.round(h * 0.8);
+      for (const gap of [6, 5, 4, 3, 3, 2, 2, 1, 1]) {
+        if (y >= bottom) break;
+        ctx.fillRect(0, y, w, 1);
+        y += gap + 1;
+      }
+      if (y < bottom) ctx.fillRect(0, y, w, bottom - y);
     },
   },
   C: {
@@ -177,13 +216,14 @@ export function drawCloud(ctx, x, y, w, seed = 1) {
 
 // Far-away skyline: soft, lightly dithered (mostly sky blue with a little royal
 // blue), low and low-contrast so it reads as "far away", never as an obstacle.
-export function drawSkyline(ctx, width, baseY, seed = 3) {
+export function drawSkyline(ctx, width, baseY, seed = 3, tone = 'blue') {
+  const far = tone === 'grey' ? HEX.lightGrey : HEX.royalBlue;
   const rnd = seeded(seed);
   let x = 0;
   while (x < width) {
     const w = 8 + Math.floor(rnd() * 16);
     const h = 16 + Math.floor(rnd() * 40);
-    ditherRect(ctx, x, baseY - h, w, h, HEX.skyBlue, HEX.royalBlue, 1);
+    ditherRect(ctx, x, baseY - h, w, h, HEX.skyBlue, far, 1);
     x += w + Math.floor(rnd() * 3);
   }
 }

@@ -5,7 +5,7 @@ import { drawBuilding, drawSky, drawClouds, drawSkyline } from './city.js';
 // Draws a whole level (buildings, helipad, ground) into one canvas.
 // Roofs with people get no rooftop details, so nothing hides a person.
 // `info` (optional) receives { windows, lights } positions for animated details.
-export function levelCanvas(world, info = null) {
+export function levelCanvas(world, info = null, look = {}) {
   if (info) Object.assign(info, { windows: info.windows || [], lights: info.lights || [] });
   const c = document.createElement('canvas');
   c.width = world.length + GAME_W;
@@ -14,7 +14,7 @@ export function levelCanvas(world, info = null) {
   world.solids.forEach((s, i) => {
     if (s.kind === 'building') {
       const hasPerson = world.people.some((p) => p.x >= s.x && p.x <= s.x + s.w);
-      drawBuilding(g, s.x, s.y, s.w, s.h, s.shade, hasPerson ? 0 : i + 1, info);
+      drawBuilding(g, s.x, s.y, s.w, s.h, s.shade, hasPerson ? 0 : i + 1, info, look);
     } else {
       g.fillStyle = HEX.darkGrey;
       g.fillRect(s.x, s.y, s.w, s.h);
@@ -35,13 +35,14 @@ export function levelCanvas(world, info = null) {
 
 // Level picture + positions of windows and antenna lights, made once per level.
 const artCache = new Map();
-export function levelArt(world) {
-  if (!artCache.has(world.id)) {
+export function levelArt(world, look = {}) {
+  const key = `${world.id}-${look.buildings}-${look.windows}`;
+  if (!artCache.has(key)) {
     const info = {};
-    const canvas = levelCanvas(world, info);
-    artCache.set(world.id, { canvas, info });
+    const canvas = levelCanvas(world, info, look);
+    artCache.set(key, { key, canvas, info });
   }
-  return artCache.get(world.id);
+  return artCache.get(key);
 }
 
 // Background layers (all repeat every 720 px horizontally).
@@ -55,11 +56,11 @@ export function skyCanvas(key, top, bottom) {
   return c;
 }
 
-export function skylineCanvas() {
+export function skylineCanvas(tone = 'blue') {
   const c = document.createElement('canvas');
   c.width = BG_REPEAT + GAME_W;
   c.height = GAME_H;
-  drawSkyline(c.getContext('2d'), c.width, GROUND_Y, 7);
+  drawSkyline(c.getContext('2d'), c.width, GROUND_Y, 7, tone);
   // make the strip wrap seamlessly: copy the start to the end
   c.getContext('2d').drawImage(c, 0, 0, GAME_W, GAME_H, BG_REPEAT, 0, GAME_W, GAME_H);
   return c;
