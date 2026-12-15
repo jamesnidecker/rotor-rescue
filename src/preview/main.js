@@ -176,7 +176,7 @@ function pickRow(title, note, options, key) {
 pickRow(
   '3. Sky (level 1, morning)',
   'Tap one: the live scene at the top changes to show it. C is the plain sky the kids picked; M1-M3 are smooth versions (allowed since 2026-12-15).',
-  Object.fromEntries(['C', 'M1', 'M2', 'M3', 'A', 'B'].map((k) => [k, SKIES[k]])),
+  Object.fromEntries(['C', 'M1', 'M2', 'M3', 'M4', 'A', 'B'].map((k) => [k, SKIES[k]])),
   'sky'
 );
 pickRow('4. Clouds', 'Tap one: the live scene at the top changes to show it.', CLOUDS, 'clouds');

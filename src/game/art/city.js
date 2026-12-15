@@ -289,6 +289,14 @@ export const SKIES = {
       smoothSky(ctx, w, top, bottom, [[0, HEX.skyBlue], [0.6, HEX.skyBlue], [0.85, '#BFE0F4'], [1, '#FFE9A8']]);
     },
   },
+  M4: {
+    name: 'Soft morning + glow',
+    note: 'M1 and M3 together: soft white-blue towards the horizon, a warm glow right at the bottom',
+    smooth: true,
+    draw(ctx, w, top, bottom) {
+      smoothSky(ctx, w, top, bottom, [[0, HEX.skyBlue], [0.55, HEX.skyBlue], [0.84, '#DDEFFF'], [1, '#FFEDB8']]);
+    },
+  },
   DS: {
     name: 'Smooth afternoon',
     note: 'Deep blue at the top fading smoothly into sky blue (smooth sky, allowed since 2026-12-15)',

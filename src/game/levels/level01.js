@@ -16,6 +16,8 @@ export default {
   // Level 1 = Sky Patrol; Happy Heli is reserved for level 2 (Jozo, 2026-11-26).
   music: 'skyPatrol',
   look: 'morning', // src/game/art/looks.js
+  // Sky: M4 = M1 + M3 combined (Jozo liked both, 2026-12-15). Trying it in the game.
+  sky: 'M4',
   length: 2800,
 
   buildings: [
