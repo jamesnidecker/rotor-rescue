@@ -7,6 +7,8 @@ import { sound } from '../sound.js';
 import { spriteCanvas } from '../../kit/pixels.js';
 import { ICON_MUSIC, ICON_SPEAKER, offVersion } from '../../kit/icons.js';
 import { createTitleDemo } from './titleDemo.js';
+import { createLogo } from './titleLogo.js';
+import { CHOICES } from '../choices.js';
 
 export default class TitleScene extends Phaser.Scene {
   constructor() {
@@ -15,13 +17,10 @@ export default class TitleScene extends Phaser.Scene {
 
   create() {
     this.cameras.main.setBackgroundColor(PAL.black);
+    this.game.events.emit('cabinet', { hiScore: store.getHiScore() });
 
-    // Placeholder title (the real chunky logo comes in milestone 2).
-    for (const [y, word] of [[48, 'ROTOR'], [80, 'RESCUE']]) {
-      const shadow = centerText(this, y + 3, word, PAL.red, 24);
-      shadow.x += 3;
-      centerText(this, y, word, PAL.yellow, 24);
-    }
+    // The logo: chunky 3D pixel letters that drop in, then a shine sweeps across.
+    createLogo(this, CHOICES.logo, 16);
 
     // Mini demo between the title and the hi-score.
     this.demo = createTitleDemo(this, 118, 200);

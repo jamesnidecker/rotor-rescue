@@ -167,6 +167,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   updateHud() {
+    this.game.events.emit('cabinet', { score: this.run.score, hiScore: Math.max(store.getHiScore(), this.run.score), lives: this.run.lives, level: this.run.level });
     this.hud.setScore(this.run.score);
     this.hud.setCounter(this.rescued.size);
     this.hud.setLives(this.run.lives);
@@ -452,6 +453,8 @@ export default class GameScene extends Phaser.Scene {
 
   gameOver() {
     this.state = 'gameover';
+    sound.stopMusic();
+    this.time.delayedCall(200, () => sound.play('gameOver'));
     store.submitScore(this.run.score);
     this.updateHud(); // lives now show 0
     this.clearMessages();

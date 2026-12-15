@@ -264,6 +264,33 @@ export const SFX = {
       ],
     },
   },
+  gameOver: {
+    label: 'GAME OVER jingle (short sad "aww")',
+    A: {
+      name: 'Sad slide',
+      v: [
+        ...seq([['G5', 0.22], ['F#5', 0.22], ['F5', 0.22], ['E5', 0.9]], 'square', 0.2),
+        { t: 0.66, wave: 'square', f0: n('E5'), f1: n('C5'), dur: 0.9, vol: 0.12 },
+        ...seq([['G3', 0.22], ['F#3', 0.22], ['F3', 0.22], ['C3', 0.9]], 'triangle', 0.5),
+      ],
+    },
+    B: {
+      name: 'Wah-wah-wah-waaah',
+      v: [
+        ...seq([['D5', 0.3], ['C#5', 0.3], ['C5', 0.3]], 'pulse25', 0.2),
+        { t: 0.9, wave: 'pulse25', f0: n('B4'), dur: 1.1, vol: 0.2, hold: 0.7, steps: [0.95, 1.0, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3].map((t, i) => [t - 0.9, n(i % 2 ? 'Bb4' : 'B4')]) },
+        ...seq([['D3', 0.3], ['C#3', 0.3], ['C3', 0.3], ['B2', 1.1]], 'triangle', 0.5),
+      ],
+    },
+    C: {
+      name: 'Falling arpeggio',
+      v: [
+        ...seq(['C6', 'G5', 'E5', 'C5', 'B4', 'G4', 'E4', 'C4'].map((x) => [x, 0.12]), 'pulse25', 0.2),
+        ...seq([['C4', 0.9]], 'square', 0.15, 0.96),
+        ...seq([['C3', 0.48], ['G2', 0.48], ['C2', 0.9]], 'triangle', 0.55),
+      ],
+    },
+  },
   click: {
     label: 'Menu button',
     A: { name: 'Tick', v: [{ wave: 'square', f0: 1500, dur: 0.025, vol: 0.2 }] },

@@ -13,6 +13,9 @@ about a specific game** (no helicopters, no levels). Game code lives in
 | `audio/synth.js` | 8-bit synthesiser: square, pulse, triangle, noise voices; sound effects as data |
 | `audio/music.js` | Chiptune music player (tracks of notes + drum patterns, loops) |
 | `icons.js` | Small pixel icons (music note, speaker) + an automatic "off" version |
+| `logo.js` | Chunky 3D pixel logo letters (own block font, outline, depth edge, shadow) in styles |
+| `cabinet.js` | Arcade cabinet side panels on wide screens (iPad, computer), same pixel size as the game |
+| `fontAtlas.js` | Press Start 2P glyph atlas + text drawing on plain canvases (no Phaser) |
 | `widgets.js` | Square bevelled button, pixel pause icon |
 | `hud.js` | Arcade HUD bar: 1UP + score, LEVEL, lives, a counter, pause button |
 | `pauseMenu.js` | Pause overlay: RESUME, RESTART, MUSIC / SFX switches |

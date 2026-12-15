@@ -5,6 +5,11 @@ import { GAME_W, GAME_H, DEV_TOOLS } from './game/config.js';
 import { tune, PRESETS } from './game/tuning.js';
 import { stats } from './game/store.js';
 import { sound } from './game/sound.js';
+import { mountCabinet } from './kit/cabinet.js';
+import { drawCabinet } from './game/art/cabinet.js';
+import { CHOICES } from './game/choices.js';
+import { HELICOPTERS } from './game/art/helicopters.js';
+import { store } from './game/store.js';
 import BootScene from './game/scenes/BootScene.js';
 import TitleScene from './game/scenes/TitleScene.js';
 import GameScene from './game/scenes/GameScene.js';
@@ -18,6 +23,15 @@ async function start() {
   });
   window.__game = game; // handy for debugging in the browser console
   window.__sound = sound;
+
+  // iPad / wide screens: arcade cabinet panels beside the play area.
+  const heliFrame = HELICOPTERS[CHOICES.heli].frames[0];
+  const cabinet = mountCabinet(game, {
+    draw: (g, side, w, h, data) => drawCabinet(g, side, w, h, data, CHOICES.cabinet, heliFrame),
+  });
+  cabinet.update({ score: 0, hiScore: store.getHiScore(), lives: 3, level: 1, logo: CHOICES.logo });
+  game.events.on('cabinet', (d) => cabinet.update(d));
+  window.__cabinet = cabinet;
 
   if (DEV_TOOLS) {
     const params = new URLSearchParams(window.location.search);

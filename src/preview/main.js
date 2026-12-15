@@ -18,8 +18,13 @@ import { getLevel } from '../game/levels/index.js';
 import { levelCanvas } from '../game/art/level.js';
 import { createDetails, DETAILS, SILHOUETTES } from '../game/art/details.js';
 import { LOOKS, AFTERNOON_SKIES, SUNSET_SKIES } from '../game/art/looks.js';
+import { LOGO_STYLES, logoWordCanvas } from '../kit/logo.js';
+import { CABINET_STYLES, drawCabinet } from '../game/art/cabinet.js';
+import { loadFontFace } from '../kit/fontAtlas.js';
+import fontUrl from '../kit/assets/fonts/PressStart2P.woff2';
 import { GAME_W, GAME_H, GROUND_Y, HUD_H } from '../game/config.js';
 
+loadFontFace(fontUrl).catch(() => {});
 const store = createStore('rotor-rescue.');
 const picks = { heli: 'A', sky: 'A', clouds: 'A', details: { palms: true }, silhouettes: 'blue', ...store.load('picks.v1', {}) };
 picks.details = picks.details || {};
@@ -357,8 +362,73 @@ const stopBtn = el('button', {}, '■ Stop music');
 stopBtn.addEventListener('click', () => music.stop());
 app.append(el('div', {}, stopBtn));
 
+// ---------------------------------------------------------------- logo
+app.append(el('h2', {}, '9. Logo'));
+app.append(el('p', { className: 'note' }, 'Our own chunky 3D pixel letters (not the normal font). On the title screen the letters drop in one by one and a shine sweeps across. Tap the one you like.'));
+{
+  const row = el('div', { className: 'row' });
+  for (const [k, st] of Object.entries(LOGO_STYLES)) {
+    const c1 = logoWordCanvas('ROTOR', st, 2);
+    const c2 = logoWordCanvas('RESCUE', st, 2);
+    for (const c of [c1, c2]) c.style.cssText = 'display:block;margin:0 auto 2px;image-rendering:pixelated;';
+    const box = el('div', {}, c1, c2);
+    box.style.cssText = 'background:#000;padding:8px 0;margin-bottom:6px;';
+    const card = el('div', { className: 'card' }, box, el('div', {}, el('b', {}, `${k}: ${st.name}`)), el('div', { className: 'sub' }, st.note));
+    card.dataset.group = 'logo';
+    card.dataset.key = k;
+    card.addEventListener('click', () => {
+      picks.logo = k;
+      savePicks();
+      refresh();
+    });
+    row.append(card);
+  }
+  app.append(row);
+}
+
+// ---------------------------------------------------------------- iPad cabinet
+app.append(el('h2', {}, '10. iPad cabinet'));
+app.append(el('p', { className: 'note' }, 'On an iPad (or a computer) the play area stays phone-sized; the space left and right gets arcade cabinet panels. This is a mock-up so you can see it on your iPhone. Tap a style.'));
+{
+  const row = el('div', { className: 'row' });
+  for (const [k, st] of Object.entries(CABINET_STYLES)) {
+    const card = el('div', { className: 'card' }, el('div', {}, el('b', {}, st.name)), el('div', { className: 'sub' }, st.note));
+    card.dataset.group = 'cabinet';
+    card.dataset.key = k;
+    card.addEventListener('click', () => {
+      picks.cabinet = k;
+      savePicks();
+      refresh();
+    });
+    row.append(card);
+  }
+  app.append(row);
+  const PANEL = 40;
+  const mock = el('canvas', { className: 'scene', width: GAME_W + PANEL * 2, height: GAME_H });
+  mock.style.aspectRatio = `${GAME_W + PANEL * 2} / ${GAME_H}`;
+  mock.style.width = '100%';
+  mock.style.maxWidth = '480px';
+  app.append(mock);
+  const left = el('canvas', { width: PANEL, height: GAME_H });
+  const right = el('canvas', { width: PANEL, height: GAME_H });
+  const data = { score: 12400, hiScore: 48900, lives: 3, level: 1 };
+  (function draw() {
+    const g = mock.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    for (const [c, side] of [[left, 'left'], [right, 'right']]) {
+      const cg = c.getContext('2d');
+      cg.clearRect(0, 0, PANEL, GAME_H);
+      drawCabinet(cg, side, PANEL, GAME_H, { ...data, logo: picks.logo || 'A' }, picks.cabinet || 'A', HELICOPTERS[picks.heli].frames[0]);
+    }
+    g.drawImage(left, 0, 0);
+    g.drawImage(scene, PANEL, 0);
+    g.drawImage(right, PANEL + GAME_W, 0);
+    requestAnimationFrame(draw);
+  })();
+}
+
 // ---------------------------------------------------------------- notes + copy
-app.append(el('h2', {}, '8. Anything else?'));
+app.append(el('h2', {}, '11. Anything else?'));
 const notes = el('textarea', { placeholder: 'e.g. "helicopter more red", "kids loved the crash sound", "clouds too busy"', value: picks.notes || '' });
 notes.addEventListener('input', () => {
   picks.notes = notes.value;
@@ -382,6 +452,8 @@ copyBtn.addEventListener('click', async () => {
     `clouds: ${picks.clouds} (${CLOUDS[picks.clouds].name})`,
     `title theme: ${picks.theme ? TITLE_THEMES[Number(picks.theme) - 1]?.name ?? picks.theme : '-'}`,
     `music while flying: ${picks.levelMusic ? LEVEL_THEMES[Number(picks.levelMusic) - 1]?.name : '-'}`,
+    `logo: ${picks.logo ? `${picks.logo} (${LOGO_STYLES[picks.logo].name})` : '-'}`,
+    `iPad cabinet: ${picks.cabinet ? CABINET_STYLES[picks.cabinet].name : '-'}`,
     `notes: ${picks.notes || '-'}`,
   ];
   status.textContent = (await copyText(lines.join('\n'))) ? 'Copied! Paste it to Claude.' : 'Copy failed';
