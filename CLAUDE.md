@@ -2,7 +2,7 @@
 
 - Retro 8-bit pixel-art arcade game for kids around 10 and older players. Phaser 3 + Vite. Portrait, touch first, one thumb
 - Design, style guide and playbook live in `docs/`; read them before starting new work
-- Everything looks and sounds 80s arcade: Press Start 2P only, capitals, fixed 16-colour palette (`src/kit/palette.js`), hard pixels, no gradients or smoothing, chiptune sound
+- Everything looks and sounds 80s arcade: Press Start 2P only, capitals, fixed 16-colour palette (`src/kit/palette.js`), hard pixels, no gradients or smoothing, chiptune sound. Only exception (Jozo, 2026-12-15): **skies** may be smooth gradients between palette colours; everything you can see and touch stays strictly 16 colours
 - Same play area on every device; wider screens get side panels, never a bigger view
 - No ads, no tracking, no external links, no network calls (except a future leaderboard, decided later)
 - Levels are data files (`src/game/levels/`); keep game logic separate from level content

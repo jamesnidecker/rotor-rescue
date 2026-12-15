@@ -1,6 +1,6 @@
 # Rotor Rescue — 80s Arcade Style Guide
 
-**Version:** 0.2 · 2026-11-23
+**Version:** 0.3 · 2026-12-15
 **Decided (Jozo):** everything — fonts, colours, typography, screens, effects — looks and feels like an 80s arcade game.
 **Status of the details below:** proposals, to be judged by Jozo and the kids in the playable link, unless marked DECIDED.
 
@@ -9,9 +9,9 @@ Applies to the game, the iPad cabinet panels, the App Store screenshots and the 
 ---
 
 ## 1. Principles
-- **Limited palette.** 80s machines could only show a handful of colours. We use one fixed 16-colour palette for everything (see §2). No colours outside it
-- **Hard pixels.** No smoothing, no anti-aliasing, no blur, no soft shadows, no gradients
-- **Gradients become dithering.** A sunset sky is bands of colour and checkerboard dither patterns, not a smooth blend
+- **Limited palette.** 80s machines could only show a handful of colours. We use one fixed 16-colour palette for everything (see §2). No colours outside it — **with one exception: skies** (below)
+- **Hard pixels.** No smoothing, no anti-aliasing, no blur, no soft shadows, no gradients (except skies, below)
+- ~~Gradients become dithering.~~ **DECIDED (Jozo, 2026-12-15): skies may use smooth gradients.** Dithered sky gradients looked "too harsh" on a phone. Skies (the background only) may blend smoothly between palette colours (e.g. deep purple → hot pink → orange → yellow at sunset). Everything you can see and touch — helicopter, buildings, people, crates, text, HUD, menus — stays strictly in the 16 colours with hard pixels. Title screen, menus and GAME OVER stay on black
 - **Day and night via palette swaps.** The same building art gets different colours per level (morning, sunset, night). That's how 80s games did it, and it saves drawing work
 - **Black is the stage.** Menus, high score tables and the title screen sit on black, like an arcade screen
 
@@ -102,3 +102,4 @@ All music and effects are 8-bit chiptune (see the design doc §9). No real-world
 |---|---|---|
 | 0.1 | 2026-11-23 | First style guide after Jozo decided everything should look and feel 80s arcade. Palette, font and screen proposals by Claude. |
 | 0.2 | 2026-11-23 | Logo direction decided: chunky 3D letters (Jozo picked direction 1 of 3 sketches). Logo is made in milestone 2 with own pixel letters, plus animated, vertical and large versions. |
+| 0.3 | 2026-12-15 | DECIDED (Jozo): skies may use smooth gradients between palette colours; everything else stays strictly 16 colours with hard pixels. |

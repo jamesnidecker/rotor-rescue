@@ -1,6 +1,6 @@
 # Rotor Rescue — Game Design
 
-**Version:** 0.22 · 2026-12-15
+**Version:** 0.23 · 2026-12-15
 **Studio:** 8Blip Arcade
 **App Store title:** Rotor Rescue · **Subtitle (proposal):** 8-bit Heli Rescue Arcade
 **Replaces:** the dodge game as game #1 (the dodge game moves to "later")
@@ -193,7 +193,6 @@ Each update: new location(s), one new obstacle type, one new music track, new se
 ---
 
 ## Still open
-- Sky gradients: 16-colour dithering (current) vs a smooth gradient as an exception for skies (Jozo: dithered skies feel "too harsh")
 - Limited hover: fixed time per hold vs hover gauge vs unlimited (§2), decided in the milestone 1 playtest
 - Setting for the autumn 2027 update (§11)
 - Per-level background and obstacle list for levels 1–11 (proposal in §6)
@@ -214,6 +213,7 @@ Each update: new location(s), one new obstacle type, one new music track, new se
 | 0.7 | 2026-11-23 | Locked: 10 levels per update, cap 42. Level 12 is a neon futuristic city finale. |
 | 0.8 | 2026-11-23 | Name locked: Rotor Rescue. Build brief for milestone 1 written. |
 | 0.9 | 2026-11-23 | Locked: portrait, iPad arcade cabinet frame. Added difficulty target with measurable playtest targets, sawtooth curve and a local-only playtest stats screen. Copied into the repo's `docs/` folder on 2026-11-24; build order now lives in the playbook. |
+| 0.23 | 2026-12-15 | DECIDED (Jozo): skies may be smooth gradients (style guide 0.3). Sunset sky = SM smooth gradient (for level 3). Level 2 gets a smooth afternoon sky (deep blue fading into sky blue) instead of the soft bands. |
 | 0.22 | 2026-12-15 | Jozo: the sunset bands change too abruptly. Six sunset skies to compare on the picks page: S2 long soft edges, S3 stripe blend (80s lines, no dots — check they don't read as wires), S4 calm two-tone (purple/orange), S5 more steps (extra red band), SM smooth gradient (breaks the 16-colour rule, for comparison only), S first try. |
 | 0.21 | 2026-12-15 | Level 2 sky: F "Soft bands" (picked). Palm trees at street level added as a detail (low, in the gaps between buildings — street level is the ground zone, never an obstacle in the air). Far-away birds: 2 instead of 5. Time of day worked out as palette swaps in the "soft bands" style (solid colour bands, short dotted edges): morning (L1), afternoon (L2), **sunset** (L3: purple → pink → orange → yellow bands, white sun setting behind a solid purple skyline, dark purple cloud silhouettes, darker buildings with orange/pink sunlit edges, lights coming on) and **night** (L4: midnight sky with a black top, stars, crescent moon, dark buildings with lit yellow windows). Sunset and night previewed on the picks page; the levels come later. |
 | 0.20 | 2026-12-15 | Kids' picks for level 2: look B "Warm bricks" with a plain sky. Jozo finds the dithered sky gradients "too 8-bit, too harsh": added F "Soft bands" (solid darker band + a very short dotted edge) to compare. Open question for Jozo: keep 16-colour dithering, or allow a real smooth gradient as an exception for the sky only (style guide change). |

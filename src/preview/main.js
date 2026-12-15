@@ -247,9 +247,9 @@ let timeShown = 'sunset';
     k === 'morning'
       ? LOOKS.morning
       : k === 'afternoon'
-        ? { ...level2Looks[picks.level2Look || 'B'], sky: picks.level2Sky || 'F' }
+        ? { ...level2Looks[picks.level2Look || 'B'], sky: picks.level2Sky || 'DS' }
         : k === 'sunset'
-          ? { ...LOOKS.sunset, sky: picks.sunsetSky || 'S2' }
+          ? { ...LOOKS.sunset, sky: picks.sunsetSky || 'SM' }
           : LOOKS[k];
   app.append(liveScene(1, () => lookFor(timeShown)));
   app.append(el('p', { className: 'note' }, 'Sunset sky: which change of colours do you like? Tap one (it switches the scene above to sunset).'));

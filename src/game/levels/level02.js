@@ -12,7 +12,7 @@ export default {
   music: 'happyHeli',
   // Afternoon look picked by Jozo and the kids (2026-12-15): B Warm bricks.
   look: 'afternoonB',
-  sky: 'F', // Soft bands (picked 2026-12-15)
+  sky: 'DS', // smooth afternoon sky (Jozo, 2026-12-15)
   length: 2760,
 
   buildings: [

@@ -39,14 +39,14 @@ export const LOOKS = {
 
 // Afternoon sky versions (picks page). A level file can set its own sky
 // with level.sky; otherwise the look's sky is used.
-export const AFTERNOON_SKIES = ['F', 'D', 'E', 'C'];
+export const AFTERNOON_SKIES = ['DS', 'F', 'D', 'E', 'C'];
 // Sunset sky versions (picks page): S = first try (short edges).
 export const SUNSET_SKIES = ['S2', 'S3', 'S4', 'S5', 'SM', 'S'];
 
 // Coming later (preview only for now): level 3 sunset, level 4 night.
 LOOKS.sunset = {
   name: 'Sunset (level 3, later)',
-  sky: 'S',
+  sky: 'SM', // smooth gradient (picked 2026-12-15)
   clouds: 'A',
   cloudTint: 'sunset',
   skyline: 'purple',

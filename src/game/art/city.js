@@ -255,9 +255,22 @@ export const SKIES = {
       sunsetSun(ctx, w, bottom);
     },
   },
+  DS: {
+    name: 'Smooth afternoon',
+    note: 'Deep blue at the top fading smoothly into sky blue (smooth sky, allowed since 2026-12-15)',
+    smooth: true,
+    draw(ctx, w, top, bottom) {
+      const g = ctx.createLinearGradient(0, top, 0, bottom);
+      g.addColorStop(0, HEX.royalBlue);
+      g.addColorStop(0.6, HEX.skyBlue);
+      g.addColorStop(1, HEX.skyBlue);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, top, w, bottom - top);
+    },
+  },
   SM: {
-    name: 'Smooth gradient (breaks the 16-colour rule)',
-    note: 'A real smooth gradient with in-between colours — only to compare; not 80s',
+    name: 'Smooth gradient',
+    note: 'A real smooth gradient (purple, pink, orange, yellow). Picked for sunset (2026-12-15)',
     smooth: true,
     draw(ctx, w, top, bottom) {
       const g = ctx.createLinearGradient(0, top, 0, bottom);
