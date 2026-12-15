@@ -100,6 +100,45 @@ export function drawBuilding(ctx, x, y, w, h, shadeIndex = 0, seed = 1, info = n
   }
 }
 
+// Sunset helpers: colour bands with soft edges, and the setting sun.
+const SUNSET_4 = [
+  [0.0, HEX.deepPurple],
+  [0.22, HEX.hotPink],
+  [0.42, HEX.orange],
+  [0.66, HEX.yellow],
+];
+// mode 'dither': long ordered-dither blends; 'stripes': horizontal lines of the
+// next colour that get thicker (no dots). edge = height of each blend in px.
+function sunsetBands(ctx, w, top, bottom, bands, mode, edge) {
+  const h = bottom - top;
+  const ys = bands.map(([f]) => top + Math.round(h * f));
+  bands.forEach(([, col], i) => {
+    const y1 = i + 1 < bands.length ? ys[i + 1] : bottom;
+    ctx.fillStyle = col;
+    ctx.fillRect(0, ys[i], w, y1 - ys[i]);
+  });
+  for (let i = 1; i < bands.length; i++) {
+    const from = bands[i - 1][1];
+    const to = bands[i][1];
+    const y0 = Math.max(top, ys[i] - Math.round(edge / 2));
+    if (mode === 'dither') ditherGradient(ctx, 0, y0, w, edge, from, to);
+    else {
+      // stripes: in each row block of 4, the next colour takes 0..4 rows
+      ctx.fillStyle = from;
+      ctx.fillRect(0, y0, w, edge);
+      ctx.fillStyle = to;
+      for (let y = 0; y < edge; y++) {
+        const share = Math.floor((y / edge) * 5); // 0..4 rows out of 4
+        if (y % 4 < share) ctx.fillRect(0, y0 + y, w, 1);
+      }
+    }
+  }
+}
+function sunsetSun(ctx, w, bottom) {
+  ctx.fillStyle = HEX.white;
+  pixelCircle(ctx, Math.round(w * 0.68), bottom - 62, 16);
+}
+
 // Morning sky versions to pick from. All keep the lower sky (where you fly)
 // plain and calm.
 export const SKIES = {
@@ -181,6 +220,54 @@ export const SKIES = {
       // big sun, low, half hidden behind the far skyline
       ctx.fillStyle = HEX.white;
       pixelCircle(ctx, Math.round(w * 0.68), bottom - 62, 16);
+    },
+  },
+  // ---- sunset versions to compare (Jozo: the bands change too abruptly) ----
+  S2: {
+    name: 'Long soft edges',
+    note: 'Same colours, but every change is a long, gradual dot pattern',
+    draw(ctx, w, top, bottom) {
+      sunsetBands(ctx, w, top, bottom, SUNSET_4, 'dither', 26);
+      sunsetSun(ctx, w, bottom);
+    },
+  },
+  S3: {
+    name: 'Stripe blend',
+    note: 'Classic 80s: thin lines of the next colour that get thicker — no dots',
+    draw(ctx, w, top, bottom) {
+      sunsetBands(ctx, w, top, bottom, SUNSET_4, 'stripes', 30);
+      sunsetSun(ctx, w, bottom);
+    },
+  },
+  S4: {
+    name: 'Calm two-tone',
+    note: 'Just purple above and orange below, with one long soft change',
+    draw(ctx, w, top, bottom) {
+      sunsetBands(ctx, w, top, bottom, [[0, HEX.deepPurple], [0.45, HEX.orange]], 'dither', 60);
+      sunsetSun(ctx, w, bottom);
+    },
+  },
+  S5: {
+    name: 'More steps',
+    note: 'An extra colour in between (purple, pink, red, orange, yellow): smaller jumps',
+    draw(ctx, w, top, bottom) {
+      sunsetBands(ctx, w, top, bottom, [[0, HEX.deepPurple], [0.2, HEX.hotPink], [0.38, HEX.red], [0.55, HEX.orange], [0.74, HEX.yellow]], 'dither', 16);
+      sunsetSun(ctx, w, bottom);
+    },
+  },
+  SM: {
+    name: 'Smooth gradient (breaks the 16-colour rule)',
+    note: 'A real smooth gradient with in-between colours — only to compare; not 80s',
+    smooth: true,
+    draw(ctx, w, top, bottom) {
+      const g = ctx.createLinearGradient(0, top, 0, bottom);
+      g.addColorStop(0, HEX.deepPurple);
+      g.addColorStop(0.3, HEX.hotPink);
+      g.addColorStop(0.6, HEX.orange);
+      g.addColorStop(1, HEX.yellow);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, top, w, bottom - top);
+      sunsetSun(ctx, w, bottom);
     },
   },
   N: {

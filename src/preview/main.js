@@ -17,7 +17,7 @@ import { buildWorld } from '../game/world.js';
 import { getLevel } from '../game/levels/index.js';
 import { levelCanvas } from '../game/art/level.js';
 import { createDetails, DETAILS, SILHOUETTES } from '../game/art/details.js';
-import { LOOKS, AFTERNOON_SKIES } from '../game/art/looks.js';
+import { LOOKS, AFTERNOON_SKIES, SUNSET_SKIES } from '../game/art/looks.js';
 import { GAME_W, GAME_H, GROUND_Y, HUD_H } from '../game/config.js';
 
 const store = createStore('rotor-rescue.');
@@ -248,8 +248,27 @@ let timeShown = 'sunset';
       ? LOOKS.morning
       : k === 'afternoon'
         ? { ...level2Looks[picks.level2Look || 'B'], sky: picks.level2Sky || 'F' }
-        : LOOKS[k];
+        : k === 'sunset'
+          ? { ...LOOKS.sunset, sky: picks.sunsetSky || 'S2' }
+          : LOOKS[k];
   app.append(liveScene(1, () => lookFor(timeShown)));
+  app.append(el('p', { className: 'note' }, 'Sunset sky: which change of colours do you like? Tap one (it switches the scene above to sunset).'));
+  const sunRow = el('div', { className: 'row' });
+  for (const k of SUNSET_SKIES) {
+    const o = SKIES[k];
+    const card = el('div', { className: 'card' }, el('div', {}, el('b', {}, `${k}: ${o.name}`)), el('div', { className: 'sub' }, o.note));
+    card.dataset.group = 'sunsetSky';
+    card.dataset.key = k;
+    card.addEventListener('click', () => {
+      picks.sunsetSky = k;
+      timeShown = 'sunset';
+      btns.forEach((x) => x.classList.toggle('picked', x.textContent === times.sunset));
+      savePicks();
+      refresh();
+    });
+    sunRow.append(card);
+  }
+  app.append(sunRow);
 }
 
 // ---------------------------------------------------------------- people & city
@@ -351,6 +370,7 @@ copyBtn.addEventListener('click', async () => {
     ...Object.entries(SFX).map(([k, s]) => `${k}: ${picks[k] ? `${picks[k]} (${s[picks[k]].name})` : '-'}`),
     `sky: ${picks.sky} (${SKIES[picks.sky].name})`,
     `level 2 look: ${level2Looks[picks.level2Look || 'A'].name}${picks.level2Look ? '' : ' (not picked yet)'}`,
+    `sunset sky: ${picks.sunsetSky ? `${picks.sunsetSky} (${SKIES[picks.sunsetSky].name})` : '-'}`,
     `level 2 sky: ${picks.level2Sky ? `${picks.level2Sky} (${SKIES[picks.level2Sky].name})` : '- (not picked yet)'}`,
     `far-away style: ${SILHOUETTES[picks.silhouettes]?.name}`,
     `details on: ${Object.entries(DETAILS).filter(([k]) => picks.details[k]).map(([, d]) => d.name).join(', ') || 'none'}`,
