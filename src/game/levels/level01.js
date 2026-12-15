@@ -18,6 +18,8 @@ export default {
   look: 'morning', // src/game/art/looks.js
   // Sky: M4 = M1 + M3 combined (Jozo liked both, 2026-12-15). Trying it in the game.
   sky: 'M4',
+  // Small details per level (on top of src/game/choices.js): no palms here.
+  details: { palms: false },
   length: 2800,
 
   buildings: [

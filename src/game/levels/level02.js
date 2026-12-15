@@ -13,6 +13,8 @@ export default {
   // Afternoon look picked by Jozo and the kids (2026-12-15): B Warm bricks.
   look: 'afternoonB',
   sky: 'DS', // smooth afternoon sky (Jozo, 2026-12-15)
+  // Small details per level (on top of src/game/choices.js): palm trees here.
+  details: { palms: true },
   length: 2760,
 
   buildings: [

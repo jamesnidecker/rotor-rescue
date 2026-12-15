@@ -110,7 +110,8 @@ export default class GameScene extends Phaser.Scene {
     this.add.image(0, 0, tex(`level-${art.key}`, () => art.canvas)).setOrigin(0);
 
     // Living-city details picked on the picks page (CHOICES.details).
-    const on = CHOICES.details;
+    // Small details can change per level: the level file can switch some on/off.
+    const on = { ...CHOICES.details, ...(getLevel(this.run.level).details || {}) };
     this.birds = on.birds ? birdFlock(0, 0).map(() => this.add.sprite(0, 0, 'bird', 0).setOrigin(0).setScrollFactor(0).setDepth(-15)) : [];
     if (on.palms) {
       if (!this.textures.exists('palm')) this.textures.addCanvas('palm', spriteCanvas(PALM));

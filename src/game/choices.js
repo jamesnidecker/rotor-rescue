@@ -10,7 +10,8 @@ export const CHOICES = {
   cabinet: 'B', // Score panels
   logo: 'C', // Sunset stripes (no animation: Jozo, 2026-12-15)
   // Living-city details (picks page 2026-11-28)
-  details: { birds: true, cars: true, antennaLights: true, palms: true, balloon: false, blimp: false, windows: false },
+  // Details for all levels; a level file can switch some on/off for itself (level.details).
+  details: { birds: true, cars: true, antennaLights: true, palms: false, balloon: false, blimp: false, windows: false },
   silhouettes: 'blue', // far-away things as soft blue silhouettes
   // Music while flying is set per level, in each level file (level.music).
   sfx: {
