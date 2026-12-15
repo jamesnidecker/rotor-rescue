@@ -168,7 +168,12 @@ function pickRow(title, note, options, key) {
   }
   app.append(row);
 }
-pickRow('3. Sky', 'Tap one: the live scene at the top changes to show it.', SKIES, 'sky');
+pickRow(
+  '3. Sky (level 1, morning)',
+  'Tap one: the live scene at the top changes to show it. C is the plain sky the kids picked; M1-M3 are smooth versions (allowed since 2026-12-15).',
+  Object.fromEntries(['C', 'M1', 'M2', 'M3', 'A', 'B'].map((k) => [k, SKIES[k]])),
+  'sky'
+);
 pickRow('4. Clouds', 'Tap one: the live scene at the top changes to show it.', CLOUDS, 'clouds');
 
 app.append(el('h2', {}, '4b. Extra details'), el('p', { className: 'note' }, 'Switch details on and off and watch the live scene at the top. None of them can be crashed into. Keep the ones that make it nicer; switch off what makes it too busy.'));

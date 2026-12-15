@@ -100,6 +100,15 @@ export function drawBuilding(ctx, x, y, w, h, shadeIndex = 0, seed = 1, info = n
   }
 }
 
+// A smooth sky: colour stops from top (0) to bottom (1). Skies are the one
+// place where colours between the palette colours are allowed (style guide 0.3).
+function smoothSky(ctx, w, top, bottom, stops) {
+  const g = ctx.createLinearGradient(0, top, 0, bottom);
+  for (const [at, col] of stops) g.addColorStop(at, col);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, top, w, bottom - top);
+}
+
 // Sunset helpers: colour bands with soft edges, and the setting sun.
 const SUNSET_4 = [
   [0.0, HEX.deepPurple],
@@ -253,6 +262,31 @@ export const SKIES = {
     draw(ctx, w, top, bottom) {
       sunsetBands(ctx, w, top, bottom, [[0, HEX.deepPurple], [0.2, HEX.hotPink], [0.38, HEX.red], [0.55, HEX.orange], [0.74, HEX.yellow]], 'dither', 16);
       sunsetSun(ctx, w, bottom);
+    },
+  },
+  // ---- smooth morning skies to compare (level 1) ----
+  M1: {
+    name: 'Soft morning',
+    note: 'Sky blue fading smoothly to a soft white-blue at the horizon',
+    smooth: true,
+    draw(ctx, w, top, bottom) {
+      smoothSky(ctx, w, top, bottom, [[0, HEX.skyBlue], [0.55, HEX.skyBlue], [1, '#DDEFFF']]);
+    },
+  },
+  M2: {
+    name: 'Deep to pale',
+    note: 'Deeper blue high up, sky blue in the middle, pale near the horizon',
+    smooth: true,
+    draw(ctx, w, top, bottom) {
+      smoothSky(ctx, w, top, bottom, [[0, '#3F86E8'], [0.45, HEX.skyBlue], [1, '#DDEFFF']]);
+    },
+  },
+  M3: {
+    name: 'Morning glow',
+    note: 'Sky blue with a soft warm glow at the horizon, like the sun just came up',
+    smooth: true,
+    draw(ctx, w, top, bottom) {
+      smoothSky(ctx, w, top, bottom, [[0, HEX.skyBlue], [0.6, HEX.skyBlue], [0.85, '#BFE0F4'], [1, '#FFE9A8']]);
     },
   },
   DS: {
