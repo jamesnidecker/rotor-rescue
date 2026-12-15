@@ -11,7 +11,7 @@ export const LOOKS = {
   afternoonA: {
     name: 'A: Sunny glare',
     note: 'Bright sun on the windows (white and yellow glints), few small clouds',
-    sky: 'C',
+    sky: 'D',
     clouds: 'C',
     skyline: 'blue',
     buildings: 'grey',
@@ -20,7 +20,7 @@ export const LOOKS = {
   afternoonB: {
     name: 'B: Warm bricks',
     note: 'Some buildings in warm brown brick with orange sunlit edges',
-    sky: 'C',
+    sky: 'D',
     clouds: 'A',
     skyline: 'blue',
     buildings: 'brick',
@@ -29,7 +29,7 @@ export const LOOKS = {
   afternoonC: {
     name: 'C: Hazy afternoon',
     note: 'A soft light haze low over the city, grey far skyline, long thin clouds',
-    sky: 'H',
+    sky: 'E',
     clouds: 'B',
     skyline: 'grey',
     buildings: 'grey',
@@ -37,6 +37,11 @@ export const LOOKS = {
   },
 };
 
+// Afternoon sky versions (picks page). A level file can set its own sky
+// with level.sky; otherwise the look's sky is used.
+export const AFTERNOON_SKIES = ['D', 'E', 'C'];
+
 export function lookOf(level) {
-  return LOOKS[level.look] || LOOKS.morning;
+  const look = LOOKS[level.look] || LOOKS.morning;
+  return level.sky ? { ...look, sky: level.sky } : look;
 }

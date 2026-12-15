@@ -42,7 +42,16 @@ export default {
     { x: 2420, w: 60, h: 100 },
   ],
 
-  people: [{ x: 375 }, { x: 655 }, { x: 1080 }, { x: 1410 }, { x: 1718 }],
+  // 5 people + 2 crates (new in level 2: goods to pick up, same rule, 100 each)
+  people: [
+    { x: 375 },
+    { x: 655 },
+    { x: 962, kind: 'crate' },
+    { x: 1080 },
+    { x: 1410 },
+    { x: 1718 },
+    { x: 2196, kind: 'crate' },
+  ],
 
   helipad: { x: 2550, w: 90, h: 40 },
 };

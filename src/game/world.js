@@ -25,7 +25,10 @@ export function buildWorld(level) {
       (s) => s.kind === 'building' && person.x >= s.x && person.x + PERSON_W <= s.x + s.w
     );
     if (!roof) throw new Error(`Level ${level.id}: person ${i} at x=${person.x} is not on a roof`);
-    return { id: i, x: person.x, y: roof.y - PERSON_H, w: PERSON_W, h: PERSON_H, roofY: roof.y };
+    // kind: 'person' (default) or 'crate' (goods). Both are picked up the same
+    // way (fly low over them) and are worth the same points (design doc §5).
+    const kind = person.kind || 'person';
+    return { id: i, kind, x: person.x, y: roof.y - PERSON_H, w: PERSON_W, h: PERSON_H, roofY: roof.y };
   });
 
   return {

@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { buildArcadeFont } from '../../kit/font.js';
 import { sheetCanvas, spriteSize } from '../../kit/pixels.js';
 import { HELICOPTERS } from '../art/helicopters.js';
-import { PERSON_FRAMES } from '../art/people.js';
+import { PERSON_FRAMES, CRATE } from '../art/people.js';
 import { CHOICES } from '../choices.js';
 import { birdFrames } from '../art/details.js';
 
@@ -22,6 +22,7 @@ export default class BootScene extends Phaser.Scene {
     buildArcadeFont(this);
     addSheet(this, 'heli', HELICOPTERS[CHOICES.heli].frames);
     addSheet(this, 'person', PERSON_FRAMES);
+    addSheet(this, 'crate', [CRATE]);
     addSheet(this, 'bird', birdFrames(CHOICES.silhouettes));
     this.scene.start('title');
   }

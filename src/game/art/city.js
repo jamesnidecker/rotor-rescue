@@ -122,13 +122,33 @@ export const SKIES = {
       }
     },
   },
-  H: {
-    name: 'Hazy',
-    note: 'Sky blue with thin haze lines low over the city (afternoon)',
+  D: {
+    name: 'Deep afternoon blue',
+    note: 'Deep royal blue high up, slowly fading to sky blue: later in the day than the morning',
     draw(ctx, w, top, bottom) {
       const h = bottom - top;
       ctx.fillStyle = HEX.skyBlue;
       ctx.fillRect(0, top, w, h);
+      ditherGradient(ctx, 0, top, w, Math.round(h * 0.7), HEX.royalBlue, HEX.skyBlue);
+    },
+  },
+  E: {
+    name: 'Deep blue + haze',
+    note: 'The deep afternoon blue, with thin haze lines low behind the far skyline',
+    draw(ctx, w, top, bottom) {
+      SKIES.D.draw(ctx, w, top, bottom);
+      SKIES.H.draw(ctx, w, top, bottom, true);
+    },
+  },
+  H: {
+    name: 'Hazy',
+    note: 'Sky blue with thin haze lines low over the city (afternoon)',
+    draw(ctx, w, top, bottom, hazeOnly = false) {
+      const h = bottom - top;
+      if (!hazeOnly) {
+        ctx.fillStyle = HEX.skyBlue;
+        ctx.fillRect(0, top, w, h);
+      }
       // 80s haze: thin light lines that get closer together towards the horizon.
       ctx.fillStyle = HEX.lightGrey;
       // Only low down, behind the far skyline, so it never looks like wires

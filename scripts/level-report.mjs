@@ -18,7 +18,7 @@ for (const level of LEVELS) {
     const score = Math.max(dive ? dive.drop / Math.max(1, dive.room) : 0, climb ? climb.rise / Math.max(1, climb.room) : 0);
     rows.push(score);
     console.log(
-      `  person at x=${p.x}: dive ${dive ? `${dive.drop} px down in ${dive.room} px` : '-'}, climb out ${climb ? `${climb.rise} px up in ${climb.room} px` : '-'}  → tightness ${score.toFixed(2)}`
+      `  ${p.kind} at x=${p.x}: dive ${dive ? `${dive.drop} px down in ${dive.room} px` : '-'}, climb out ${climb ? `${climb.rise} px up in ${climb.room} px` : '-'}  → tightness ${score.toFixed(2)}`
     );
   }
   const gaps = [];

@@ -8,7 +8,7 @@ import { createMusicPlayer } from '../kit/audio/music.js';
 import { createStore } from '../kit/storage.js';
 import { copyText } from '../kit/dev/clipboard.js';
 import { HELICOPTERS } from '../game/art/helicopters.js';
-import { PERSON_FRAMES } from '../game/art/people.js';
+import { PERSON_FRAMES, CRATE } from '../game/art/people.js';
 import { drawBuilding, drawSky, drawCloud, drawClouds, drawSkyline, SKIES, CLOUDS } from '../game/art/city.js';
 import { SFX } from '../game/audio/sfx.js';
 import { TITLE_THEMES } from '../game/audio/titleTheme.js';
@@ -17,7 +17,7 @@ import { buildWorld } from '../game/world.js';
 import { getLevel } from '../game/levels/index.js';
 import { levelCanvas } from '../game/art/level.js';
 import { createDetails, DETAILS, SILHOUETTES } from '../game/art/details.js';
-import { LOOKS } from '../game/art/looks.js';
+import { LOOKS, AFTERNOON_SKIES } from '../game/art/looks.js';
 import { GAME_W, GAME_H, GROUND_Y, HUD_H } from '../game/config.js';
 
 const store = createStore('rotor-rescue.');
@@ -93,7 +93,8 @@ function liveScene(levelId, getLook) {
     details.drawNear(g, picks.details, cam, now / 1000);
     const wave = Math.floor(now / 350) % 2;
     for (const p of world.people) {
-      drawSprite(g, PERSON_FRAMES[(wave + p.id) % 2], Math.round(p.x - cam - 0.5), p.roofY - 7);
+      if (p.kind === 'crate') drawSprite(g, CRATE, Math.round(p.x - cam - 1), p.roofY - 5);
+      else drawSprite(g, PERSON_FRAMES[(wave + p.id) % 2], Math.round(p.x - cam - 0.5), p.roofY - 7);
     }
     if (Math.floor(now / 500) % 2) {
       g.fillStyle = HEX.yellow;
@@ -205,7 +206,22 @@ const level2Looks = { A: LOOKS.afternoonA, B: LOOKS.afternoonB, C: LOOKS.afterno
     row.append(card);
   }
   app.append(row);
-  app.append(liveScene(2, () => level2Looks[picks.level2Look || 'A']));
+  app.append(el('p', { className: 'note' }, 'And the sky for level 2 (the afternoon should feel later in the day than the morning):'));
+  const skyRow = el('div', { className: 'row' });
+  for (const k of AFTERNOON_SKIES) {
+    const o = SKIES[k];
+    const card = el('div', { className: 'card' }, el('div', {}, el('b', {}, `${k}: ${o.name}`)), el('div', { className: 'sub' }, o.note));
+    card.dataset.group = 'level2Sky';
+    card.dataset.key = k;
+    card.addEventListener('click', () => {
+      picks.level2Sky = k;
+      savePicks();
+      refresh();
+    });
+    skyRow.append(card);
+  }
+  app.append(skyRow);
+  app.append(liveScene(2, () => ({ ...level2Looks[picks.level2Look || 'A'], ...(picks.level2Sky ? { sky: picks.level2Sky } : {}) })));
 }
 
 // ---------------------------------------------------------------- people & city
@@ -307,6 +323,7 @@ copyBtn.addEventListener('click', async () => {
     ...Object.entries(SFX).map(([k, s]) => `${k}: ${picks[k] ? `${picks[k]} (${s[picks[k]].name})` : '-'}`),
     `sky: ${picks.sky} (${SKIES[picks.sky].name})`,
     `level 2 look: ${level2Looks[picks.level2Look || 'A'].name}${picks.level2Look ? '' : ' (not picked yet)'}`,
+    `level 2 sky: ${picks.level2Sky ? `${picks.level2Sky} (${SKIES[picks.level2Sky].name})` : '- (not picked yet)'}`,
     `far-away style: ${SILHOUETTES[picks.silhouettes]?.name}`,
     `details on: ${Object.entries(DETAILS).filter(([k]) => picks.details[k]).map(([, d]) => d.name).join(', ') || 'none'}`,
     `clouds: ${picks.clouds} (${CLOUDS[picks.clouds].name})`,

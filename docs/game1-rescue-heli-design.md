@@ -1,6 +1,6 @@
 # Rotor Rescue — Game Design
 
-**Version:** 0.18 · 2026-12-15
+**Version:** 0.19 · 2026-12-15
 **Studio:** 8Blip Arcade
 **App Store title:** Rotor Rescue · **Subtitle (proposal):** 8-bit Heli Rescue Arcade
 **Replaces:** the dodge game as game #1 (the dodge game moves to "later")
@@ -213,6 +213,7 @@ Each update: new location(s), one new obstacle type, one new music track, new se
 | 0.7 | 2026-11-23 | Locked: 10 levels per update, cap 42. Level 12 is a neon futuristic city finale. |
 | 0.8 | 2026-11-23 | Name locked: Rotor Rescue. Build brief for milestone 1 written. |
 | 0.9 | 2026-11-23 | Locked: portrait, iPad arcade cabinet frame. Added difficulty target with measurable playtest targets, sawtooth curve and a local-only playtest stats screen. Copied into the repo's `docs/` folder on 2026-11-24; build order now lives in the playbook. |
+| 0.19 | 2026-12-15 | Jozo's feedback on level 2: (1) afternoon should feel later in the day than the morning → afternoon skies are darker: D "Deep afternoon blue" (in the game until picked), E "Deep blue + haze", C plain to compare, on the picks page. (2) Level 2 introduces **crates** (goods): picked up the same way as people, 100 points each; level 2 has 5 people + 2 crates; the score screen shows PEOPLE and CRATES; PERFECT RESCUE = everything picked up. (3) A short **intro card** before each level: LEVEL number, name, icons of what to pick up (person ×5, crate ×2) and "FLY LOW TO PICK UP"; about 3 s, a tap skips it, not shown again after a crash. |
 | 0.18 | 2026-12-15 | Level looks: each level file names its look (palette swap of the same city art: sky, clouds, far skyline, building colours, window colours). Level 1 = "Morning" (the kids' picks). Level 2 "City, afternoon": three looks on the picks page — A "Sunny glare" (white/yellow sun on the windows, few small clouds; in the game until picked), B "Warm bricks" (brown brick buildings with orange sunlit edges), C "Hazy afternoon" (thin haze lines low behind the far skyline, grey skyline, long thin clouds). Layout and difficulty of level 2 unchanged (average tightness 1.21 vs 0.85 in level 1). Rule: haze/lines never in the flying area (could look like wires). |
 | 0.17 | 2026-11-30 | Level 2 "City, afternoon" built (narrower gaps, shorter dives, a narrower canyon; music Happy Heli). Levels now follow each other (1 → 2 → back to 1 for now). Flying made softer for the 7-year-old (difficulty comes from the levels, physics stays the same everywhere). |
 | 0.16 | 2026-11-29 | Changed (Jozo): after GAME OVER the game returns to the title screen (by itself after ~6 s, or sooner with a tap), like an arcade machine, instead of restarting level 1 directly. Added a mini attract demo on the title screen: on the black background the helicopter flies over a few rooftops and picks up waving people (+100), scripted and looping. The full attract mode (§8) stays planned for later. |

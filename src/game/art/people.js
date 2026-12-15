@@ -20,3 +20,12 @@ export const PERSON_FRAMES = [
     '.B.B.',
   ],
 ];
+
+// A crate of supplies (goods to pick up, from level 2): 6x5, brown with an orange cross.
+export const CRATE = [
+  'UUUUUU',
+  'UOUUOU',
+  'UUOOUU',
+  'UOUUOU',
+  'UUUUUU',
+];

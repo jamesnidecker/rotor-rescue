@@ -76,6 +76,8 @@ export default class GameScene extends Phaser.Scene {
     // restart, so anything not reset would leak into the next round.
     this.paused = false;
     this.leaving = false;
+    this.introShown = false;
+    this.introParts = [];
     this.musicWasOn = false;
     this.tapOkAt = 0;
     this.landTarget = null;
@@ -132,7 +134,9 @@ export default class GameScene extends Phaser.Scene {
     // People: waving sprites, feet on the roof.
     this.personRects = new Map();
     for (const p of this.world.people) {
-      this.personRects.set(p.id, this.add.sprite(p.x, p.roofY - 7, 'person', p.id % 2).setOrigin(0));
+      const spr = p.kind === 'crate' ? this.add.sprite(p.x - 1, p.roofY - 5, 'crate', 0) : this.add.sprite(p.x, p.roofY - 7, 'person', p.id % 2);
+      spr.isPerson = p.kind !== 'crate';
+      this.personRects.set(p.id, spr.setOrigin(0));
     }
   }
 
@@ -271,6 +275,8 @@ export default class GameScene extends Phaser.Scene {
       // Immediate impulse: the very next frame already moves up.
       press(this.heli, tuning);
       sound.play('tap');
+    } else if (this.state === 'intro') {
+      this.endIntro();
     } else if (this.state === 'tally' && this.time.now >= this.tapOkAt) {
       this.nextLevel();
     } else if (this.state === 'gameover' && this.time.now >= this.tapOkAt) {
@@ -296,6 +302,54 @@ export default class GameScene extends Phaser.Scene {
     this.state = 'ready';
     this.renderHeli();
     this.updateHud();
+    if (!this.introShown) {
+      this.introShown = true; // only before the first try of a level, not after a crash
+      this.showIntro();
+    } else this.countdown();
+  }
+
+  // Short card before a level: number, name and what to pick up (icons).
+  // About 3 s; a tap skips it.
+  showIntro() {
+    this.state = 'intro';
+    const o = (obj) => obj.setScrollFactor(0).setDepth(MENU_DEPTH);
+    const level = getLevel(this.run.level);
+    const people = this.world.people.filter((p) => p.kind !== 'crate').length;
+    const crates = this.world.people.length - people;
+    const parts = [];
+    const add = (obj) => (parts.push(obj), obj);
+    const top = 62;
+    add(o(this.add.rectangle(16, top, GAME_W - 32, 150, PAL.white).setOrigin(0)));
+    add(o(this.add.rectangle(18, top + 2, GAME_W - 36, 146, PAL.black).setOrigin(0)));
+    // "LEVEL 02" in 16 px = 8 characters x 16 = 128 px, centred in the box.
+    const lx = Math.round((GAME_W - 128) / 2);
+    add(o(text(this, lx, top + 12, 'LEVEL', TEXT.label, 16)));
+    add(o(text(this, lx + 96, top + 12, String(this.run.level).padStart(2, '0'), TEXT.number, 16)));
+    add(o(centerText(this, top + 36, level.name, TEXT.message)));
+    // what to pick up: big icons with counts
+    const items = [['person', people]];
+    if (crates) items.push(['crate', crates]);
+    const slot = 64;
+    const x0 = Math.round(GAME_W / 2 - (slot * items.length) / 2);
+    items.forEach(([key, count], i) => {
+      const x = x0 + i * slot;
+      add(o(this.add.sprite(x + 8, top + 62, key, key === 'person' ? 1 : 0).setOrigin(0).setScale(3)));
+      add(o(text(this, x + 30, top + 72, `X${count}`, TEXT.number, 8)));
+    });
+    add(o(centerText(this, top + 104, 'FLY LOW TO', TEXT.message)));
+    add(o(centerText(this, top + 116, 'PICK UP', TEXT.message)));
+    const tap = add(o(centerText(this, top + 134, 'TAP', PAL.midGrey)));
+    blink(this, tap);
+    this.introParts = parts;
+    this.introTimer = this.time.delayedCall(3200, () => this.endIntro());
+  }
+
+  endIntro() {
+    if (this.state !== 'intro') return;
+    this.introTimer?.remove();
+    this.introParts.forEach((p) => p.destroy());
+    this.introParts = [];
+    this.state = 'ready';
     this.countdown();
   }
 
@@ -450,15 +504,17 @@ export default class GameScene extends Phaser.Scene {
     this.state = 'touchdown';
     sound.play('landing');
     // People pop out next to the helicopter, one by one.
-    const n = this.rescued.size;
-    for (let i = 0; i < n; i++) {
+    const picked = this.world.people.filter((p) => this.rescued.has(p.id));
+    const n = picked.length;
+    picked.forEach((item, i) => {
       this.time.delayedCall(150 + i * 120, () => {
         const side = i % 2 === 0 ? 1 : -1;
         const step = Math.floor(i / 2) + 1;
-        const x = this.heli.x + (side > 0 ? HELI_W + 2 + (step - 1) * 6 : -2 - PERSON_W - (step - 1) * 6);
-        this.add.sprite(x, this.world.pad.y - 7, 'person', 1).setOrigin(0);
+        const x = this.heli.x + (side > 0 ? HELI_W + 2 + (step - 1) * 7 : -2 - PERSON_W - (step - 1) * 7);
+        if (item.kind === 'crate') this.add.sprite(x, this.world.pad.y - 5, 'crate', 0).setOrigin(0);
+        else this.add.sprite(x, this.world.pad.y - 7, 'person', 1).setOrigin(0);
       });
-    }
+    });
     this.time.delayedCall(250 + n * 120, () => this.showTally());
   }
 
@@ -475,7 +531,8 @@ export default class GameScene extends Phaser.Scene {
 
     const o = (obj) => obj.setScrollFactor(0).setDepth(MENU_DEPTH);
     const top = 72;
-    const h = perfect ? 176 : 148;
+    const hasCrates = this.world.people.some((q) => q.kind === 'crate');
+    const h = (perfect ? 176 : 148) + (hasCrates ? 16 : 0);
     o(this.add.rectangle(12, top, GAME_W - 24, h, PAL.white).setOrigin(0));
     o(this.add.rectangle(14, top + 2, GAME_W - 28, h - 4, PAL.black).setOrigin(0));
     let y = top + 12;
@@ -486,8 +543,16 @@ export default class GameScene extends Phaser.Scene {
       o(text(this, GAME_W - 24, y, value, TEXT.number, 8, 'right'));
       y += 16;
     };
-    row('RESCUED', `${n}/${total}`);
-    row('PEOPLE', score6(rescuePts));
+    if (hasCrates) {
+      const count = (kind) => this.world.people.filter((q) => (q.kind === 'crate') === (kind === 'crate'));
+      const got = (kind) => count(kind).filter((q) => this.rescued.has(q.id)).length;
+      row('PEOPLE', `${got('person')}/${count('person').length}`);
+      row('CRATES', `${got('crate')}/${count('crate').length}`);
+      row('PICKUPS', score6(rescuePts));
+    } else {
+      row('RESCUED', `${n}/${total}`);
+      row('PEOPLE', score6(rescuePts));
+    }
     if (perfect) {
       // Extra reward jingle for saving everyone, after the victory tune.
       this.time.delayedCall(700, () => sound.play('levelClear'));
@@ -595,7 +660,7 @@ export default class GameScene extends Phaser.Scene {
     const now = this.time.now;
     this.heliGfx.setFrame(Math.floor(now / 60) % 2);
     const wave = Math.floor(now / 350) % 2;
-    this.personRects.forEach((spr, id) => spr.setFrame((wave + id) % 2));
+    this.personRects.forEach((spr, id) => spr.isPerson && spr.setFrame((wave + id) % 2));
     const lightsOn = Math.floor(now / 500) % 2 === 0;
     this.padLights.forEach((l) => l.setVisible(lightsOn));
     const t = now / 1000;
