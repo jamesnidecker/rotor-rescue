@@ -6,24 +6,41 @@ import { CEILING_Y, GROUND_Y, HELI_W, HELI_H } from './config.js';
 export const PERSON_W = 4;
 export const PERSON_H = 6;
 
+// Level data can also have (from level 3, design doc §6 "tunnels and overhangs"):
+//   buildings: { x, w, h: 'ceiling', passage: { bottom, top } }
+//     a tower up to the top of the screen with a hole through it (a tunnel);
+//     bottom/top = height of the hole's floor and ceiling above the ground.
+//   overhangs: { x, w, depth } — a big sign hanging down from the top of the
+//     screen, `depth` px deep. You fly underneath it.
+//   people: { x, floor: true } — standing on the floor inside a passage.
 export function buildWorld(level) {
-  const solids = level.buildings.map((b, i) => ({
-    x: b.x,
-    y: GROUND_Y - b.h,
-    w: b.w,
-    h: b.h,
-    kind: 'building',
-    shade: b.shade ?? i % 3,
-  }));
+  const solids = [];
+  level.buildings.forEach((b, i) => {
+    const shade = b.shade ?? i % 3;
+    const h = b.h === 'ceiling' ? GROUND_Y - CEILING_Y : b.h;
+    if (!b.passage) {
+      solids.push({ x: b.x, y: GROUND_Y - h, w: b.w, h, kind: 'building', shade });
+      return;
+    }
+    const holeTop = GROUND_Y - b.passage.top; // ceiling of the tunnel (y)
+    const holeBottom = GROUND_Y - b.passage.bottom; // floor of the tunnel (y)
+    const group = `p${i}`;
+    solids.push({ x: b.x, y: GROUND_Y - h, w: b.w, h: holeTop - (GROUND_Y - h), kind: 'building', shade, part: 'upper', group, tower: b.h === 'ceiling' });
+    solids.push({ x: b.x, y: holeBottom, w: b.w, h: GROUND_Y - holeBottom, kind: 'floor', shade, part: 'lower', group, hole: { y: holeTop, h: holeBottom - holeTop } });
+  });
+  for (const o of level.overhangs || []) {
+    solids.push({ x: o.x, y: CEILING_Y, w: o.w, h: o.depth, kind: 'overhang' });
+  }
 
   const p = level.helipad;
   const pad = { x: p.x, y: GROUND_Y - p.h, w: p.w, h: p.h, kind: 'helipad' };
   solids.push(pad);
 
   const people = level.people.map((person, i) => {
-    const roof = solids.find(
-      (s) => s.kind === 'building' && person.x >= s.x && person.x + PERSON_W <= s.x + s.w
-    );
+    // On the highest roof under x — or on the floor inside a passage.
+    const roof = solids
+      .filter((s) => s.kind === (person.floor ? 'floor' : 'building') && person.x >= s.x && person.x + PERSON_W <= s.x + s.w)
+      .sort((a, b) => a.y - b.y)[0];
     if (!roof) throw new Error(`Level ${level.id}: person ${i} at x=${person.x} is not on a roof`);
     // kind: 'person' (default) or 'crate' (goods). Both are picked up the same
     // way (fly low over them) and are worth the same points (design doc §5).

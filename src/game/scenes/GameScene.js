@@ -342,8 +342,9 @@ export default class GameScene extends Phaser.Scene {
       add(o(this.add.sprite(x + 8, top + 62, key, key === 'person' ? 1 : 0).setOrigin(0).setScale(3)));
       add(o(text(this, x + 30, top + 72, `X${count}`, TEXT.number, 8)));
     });
-    add(o(centerText(this, top + 104, 'FLY LOW TO', TEXT.message)));
-    add(o(centerText(this, top + 116, 'PICK UP', TEXT.message)));
+    // A tip for the level (new things), or the pickup hint.
+    const tip = level.tip || ['FLY LOW TO', 'PICK UP'];
+    tip.forEach((line, i) => add(o(centerText(this, top + 104 + i * 12, line, TEXT.message))));
     const tap = add(o(centerText(this, top + 134, 'TAP', PAL.midGrey)));
     blink(this, tap);
     this.introParts = parts;

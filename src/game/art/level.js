@@ -1,6 +1,7 @@
 import { HEX } from '../../kit/palette.js';
 import { GAME_W, GAME_H, GROUND_Y } from '../config.js';
 import { drawBuilding, drawSky, drawClouds, drawSkyline } from './city.js';
+import { drawText2D } from '../../kit/fontAtlas.js';
 
 // Draws a whole level (buildings, helipad, ground) into one canvas.
 // Roofs with people get no rooftop details, so nothing hides a person.
@@ -12,9 +13,14 @@ export function levelCanvas(world, info = null, look = {}) {
   c.height = GAME_H;
   const g = c.getContext('2d');
   world.solids.forEach((s, i) => {
-    if (s.kind === 'building') {
+    if (s.kind === 'building' || s.kind === 'floor') {
       const hasPerson = world.people.some((p) => p.x >= s.x && p.x <= s.x + s.w);
-      drawBuilding(g, s.x, s.y, s.w, s.h, s.shade, hasPerson ? 0 : i + 1, info, look);
+      // towers up to the top of the screen and tunnel floors get no rooftop details
+      const details = hasPerson || s.tower || s.kind === 'floor' ? 0 : i + 1;
+      drawBuilding(g, s.x, s.y, s.w, s.h, s.shade, details, info, look);
+      if (s.hole) drawTunnel(g, s.x, s.hole.y, s.w, s.hole.h);
+    } else if (s.kind === 'overhang') {
+      drawSign(g, s.x, s.y, s.w, s.h);
     } else {
       g.fillStyle = HEX.darkGrey;
       g.fillRect(s.x, s.y, s.w, s.h);
@@ -41,6 +47,38 @@ export function levelCanvas(world, info = null, look = {}) {
   g.fillStyle = HEX.midGrey;
   for (let x = 0; x < c.width; x += 12) g.fillRect(x, GROUND_Y + 8, 6, 1);
   return c;
+}
+
+// The inside of a passage through a building: dark, with lights in its ceiling.
+// Open at both ends (no walls drawn), so it clearly reads as a way through.
+function drawTunnel(g, x, y, w, h) {
+  g.fillStyle = HEX.midnight;
+  g.fillRect(x, y, w, h);
+  g.fillStyle = HEX.deepPurple; // back wall, a bit lighter in the middle
+  g.fillRect(x, y + 4, w, h - 8);
+  g.fillStyle = HEX.black; // underside of the building above
+  g.fillRect(x, y, w, 2);
+  g.fillStyle = HEX.yellow; // ceiling lights
+  for (let lx = x + 4; lx < x + w - 3; lx += 10) g.fillRect(lx, y + 2, 3, 1);
+}
+
+// A big billboard hanging down from the top of the screen: one solid block
+// (frame + sign face), so it never looks like you could fly through it.
+function drawSign(g, x, y, w, h) {
+  g.fillStyle = HEX.darkGrey; // steel frame
+  g.fillRect(x, y, w, h);
+  g.fillStyle = HEX.midGrey;
+  g.fillRect(x, y, 2, h);
+  const fy = Math.max(y + 4, y + h - 22); // sign face at the bottom
+  g.fillStyle = HEX.hotPink;
+  g.fillRect(x + 2, fy, w - 4, y + h - 2 - fy);
+  g.fillStyle = HEX.deepPurple;
+  g.fillRect(x + 4, fy + 2, w - 8, y + h - 6 - fy);
+  if (w >= 48 && y + h - 6 - fy >= 10) drawText2D(g, '8BLIP', Math.round(x + w / 2 - 20), Math.round(fy + (y + h - 4 - fy) / 2 - 4), HEX.yellow);
+  g.fillStyle = HEX.yellow; // little lights along the bottom edge
+  for (let lx = x + 3; lx < x + w - 2; lx += 6) g.fillRect(lx, y + h - 2, 2, 1);
+  g.fillStyle = HEX.black;
+  g.fillRect(x, y + h - 1, w, 1);
 }
 
 // Level picture + positions of windows and antenna lights, made once per level.

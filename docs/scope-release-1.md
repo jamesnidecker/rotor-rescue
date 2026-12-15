@@ -1,6 +1,6 @@
 # Rotor Rescue — Scope for release 1 (DRAFT, for Jozo to confirm)
 
-**Version:** 0.1 · 2026-12-15 · Playbook phase 4 "Scope freeze"
+**Version:** 0.2 · 2026-12-15 · Playbook phase 4 "Scope freeze"
 Level 1 approved as "this is the game" (Jozo, 2026-12-15). After Jozo confirms
 this list, everything new goes on the **Later** list at the bottom, unless it
 fixes a real problem found in playtesting.
@@ -12,7 +12,7 @@ fixes a real problem found in playtesting.
 |---|---|---|---|
 | 1 | City, morning | Buildings and gaps (tutorial) | ✅ done |
 | 2 | City, afternoon | Narrower gaps, crates | ✅ done |
-| 3 | City, sunset | First tunnels and overhangs (static) | next |
+| 3 | City, sunset | First tunnels and overhangs (static): passages through towers, hanging signs | ✅ built, to playtest |
 | 4 | City, night (lit windows) | Longer tunnels | |
 | 5 | Harbour, foggy morning | Swinging crane hooks | |
 | 6 | Harbour, sunset | Crane hooks in tighter spots | |
@@ -47,11 +47,12 @@ fixes a real problem found in playtesting.
 - App Store build with Capacitor, app icon, screenshots, privacy policy, TestFlight soft launch (playbook launch checklist)
 
 ## Questions for Jozo before the freeze
-1. **Online high score list with nicknames and seasons** (design doc §10): in release 1, or Later? It needs a small online service, a rude-word filter, a privacy policy and an App Store privacy label. Without it, release 1 has only the hi-score on the device.
-2. **Shuffled building sections from loop 2:** in release 1, or Later? (Loop 1 stays hand-made either way.)
-3. **Easy mode** for younger kids (softer flying, smaller hitbox): Later, or not at all?
+1. ~~Online high score list~~ → **DECIDED: in release 1** (Jozo, 2026-12-15). Built near the end; Claude proposes the setup (service, privacy) first (design doc §10).
+2. **Shuffled building sections from loop 2** ("loop 2" = the second time through, after level 12): in release 1, or Later? — still open, only relevant once all 12 levels exist.
+3. ~~Easy mode~~ → **DECIDED: Later** (Jozo, 2026-12-15).
 
 ## Later (ideas parked, not in release 1)
+- Easy mode for younger kids (softer flying, smaller hitbox)
 - Cosmetic extra helicopters / planes (design doc §12)
 - Levels 13–42 and the 2027 seasons (design doc §11)
 - Balloon, blimp and windows switching on (made, switched off; can return as per-level details)
