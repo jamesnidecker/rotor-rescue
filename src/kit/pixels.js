@@ -117,3 +117,25 @@ export function pixelCircle(ctx, cx, cy, r) {
     ctx.fillRect(cx - half, cy + dy, half * 2 + 1, 1);
   }
 }
+
+// Palette swap on a finished canvas: replace colours, e.g. { '#FFFFFF': '#FF4FA3' }.
+export function recolor(canvas, map) {
+  const g = canvas.getContext('2d');
+  const img = g.getImageData(0, 0, canvas.width, canvas.height);
+  const d = img.data;
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const pairs = Object.entries(map).map(([from, to]) => [rgb(from), rgb(to)]);
+  for (let i = 0; i < d.length; i += 4) {
+    if (!d[i + 3]) continue;
+    for (const [f, t] of pairs) {
+      if (d[i] === f[0] && d[i + 1] === f[1] && d[i + 2] === f[2]) {
+        d[i] = t[0];
+        d[i + 1] = t[1];
+        d[i + 2] = t[2];
+        break;
+      }
+    }
+  }
+  g.putImageData(img, 0, 0);
+  return canvas;
+}

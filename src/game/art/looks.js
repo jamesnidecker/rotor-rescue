@@ -41,6 +41,26 @@ export const LOOKS = {
 // with level.sky; otherwise the look's sky is used.
 export const AFTERNOON_SKIES = ['F', 'D', 'E', 'C'];
 
+// Coming later (preview only for now): level 3 sunset, level 4 night.
+LOOKS.sunset = {
+  name: 'Sunset (level 3, later)',
+  sky: 'S',
+  clouds: 'A',
+  cloudTint: 'sunset',
+  skyline: 'purple',
+  buildings: 'dusk',
+  windows: 'dusk',
+};
+LOOKS.night = {
+  name: 'Night (level 4, later)',
+  sky: 'N',
+  clouds: 'C',
+  cloudTint: 'night',
+  skyline: 'purple',
+  buildings: 'night',
+  windows: 'night',
+};
+
 export function lookOf(level) {
   const look = LOOKS[level.look] || LOOKS.morning;
   return level.sky ? { ...look, sky: level.sky } : look;

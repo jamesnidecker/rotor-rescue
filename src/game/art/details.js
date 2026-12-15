@@ -32,6 +32,21 @@ const BLIMP = [
   '......MMM.......',
 ];
 const CAR = ['.XXX...', 'XXXXXXX', '.D...D.'];
+// Small palm tree at street level (9x11). Kept low: street level is the
+// ground zone, so it never looks like something in the air to dodge.
+export const PALM = [
+  '.GG...GG.',
+  'GGGG.GGGG',
+  'G..GUG..G',
+  '....U....',
+  '...U.....',
+  '...U.....',
+  '...U.....',
+  '....U....',
+  '....U....',
+  '....U....',
+  '...UUU...',
+];
 const CAR_COLOURS = ['R', 'Y', 'C', 'W', 'O', 'B'];
 const carSprite = (c, flip) => CAR.map((r) => {
   const row = r.replace(/X/g, c);
@@ -63,6 +78,7 @@ export const DETAILS = {
   cars: { name: 'Cars on the road', note: 'Little cars driving both ways' },
   antennaLights: { name: 'Blinking antenna lights', note: 'Red lights on the antennas' },
   windows: { name: 'Windows switching on and off', note: 'Now and then a window lights up' },
+  palms: { name: 'Palm trees at street level', note: 'Small palms between the buildings, at street level' },
 };
 
 // Cars: fixed set, deterministic, spread over the level.
@@ -87,7 +103,7 @@ export function makeCars(levelWidth) {
 // ---- shared movement (used by the picks page and the game) ----
 const acrossSky = (t, cam, speed, parallax, span, offset) =>
   GAME_W + 20 - ((((t * speed + cam * parallax + offset) % span) + span) % span);
-const FLOCK = [[0, 0], [7, -4], [13, 2], [19, -2], [8, 6]];
+const FLOCK = [[0, 0], [9, -3]]; // two birds (Jozo, 2026-12-15)
 
 // Bird positions on screen: [{ x, y, frame }]
 export function birdFlock(cam, t) {
@@ -151,6 +167,9 @@ export function createDetails(level) {
       if (on.antennaLights && antennaLightOn(t)) {
         g.fillStyle = HEX.white;
         for (const [lx, ly] of level.lights) if (lx - cam > -2 && lx - cam < GAME_W + 2) g.fillRect(lx - cam, ly, 1, 1);
+      }
+      if (on.palms) {
+        for (const [px, py] of level.palms || []) if (px - cam > -10 && px - cam < GAME_W + 2) drawSprite(g, PALM, px - cam, py);
       }
       if (on.cars) {
         for (const c of cars) {

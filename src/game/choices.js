@@ -8,7 +8,7 @@ export const CHOICES = {
   // Sky and clouds are now set per level, in its look (src/game/art/looks.js).
   theme: 3, // Draft 3 — Sunny
   // Living-city details (picks page 2026-11-28)
-  details: { birds: true, cars: true, antennaLights: true, balloon: false, blimp: false, windows: false },
+  details: { birds: true, cars: true, antennaLights: true, palms: true, balloon: false, blimp: false, windows: false },
   silhouettes: 'blue', // far-away things as soft blue silhouettes
   // Music while flying is set per level, in each level file (level.music).
   sfx: {

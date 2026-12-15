@@ -21,7 +21,7 @@ import { LOOKS, AFTERNOON_SKIES } from '../game/art/looks.js';
 import { GAME_W, GAME_H, GROUND_Y, HUD_H } from '../game/config.js';
 
 const store = createStore('rotor-rescue.');
-const picks = { heli: 'A', sky: 'A', clouds: 'A', details: {}, silhouettes: 'blue', ...store.load('picks.v1', {}) };
+const picks = { heli: 'A', sky: 'A', clouds: 'A', details: { palms: true }, silhouettes: 'blue', ...store.load('picks.v1', {}) };
 picks.details = picks.details || {};
 const savePicks = () => store.save('picks.v1', picks);
 const synth = createSynth({ volume: 0.35 });
@@ -56,7 +56,7 @@ function liveScene(levelId, getLook) {
     skyline = el('canvas', { width: 900, height: GAME_H });
     drawSkyline(skyline.getContext('2d'), 900, GROUND_Y, 7, look.skyline);
     clouds = el('canvas', { width: 900, height: 140 });
-    drawClouds(clouds.getContext('2d'), look.clouds);
+    drawClouds(clouds.getContext('2d'), look.clouds, look.cloudTint);
   }
   const safeHeight = (x) => {
     let top = 190; // open sky: cruise at a comfortable height
@@ -222,6 +222,34 @@ const level2Looks = { A: LOOKS.afternoonA, B: LOOKS.afternoonB, C: LOOKS.afterno
   }
   app.append(skyRow);
   app.append(liveScene(2, () => ({ ...level2Looks[picks.level2Look || 'A'], ...(picks.level2Sky ? { sky: picks.level2Sky } : {}) })));
+}
+
+// ---------------------------------------------------------------- time of day
+app.append(el('h2', {}, 'Coming later: day → sunset → night'));
+app.append(el('p', { className: 'note' }, 'How the city changes through the levels: the same buildings, only the colours change (the 80s "palette swap"). Level 3 will be sunset, level 4 night. Tap to see each one in the scene below.'));
+const times = { morning: 'Morning (level 1)', afternoon: 'Afternoon (level 2)', sunset: 'Sunset (level 3, later)', night: 'Night (level 4, later)' };
+let timeShown = 'sunset';
+{
+  const row = el('div', {});
+  const btns = [];
+  for (const [k, label] of Object.entries(times)) {
+    const b = el('button', {}, label);
+    b.addEventListener('click', () => {
+      timeShown = k;
+      btns.forEach((x) => x.classList.toggle('picked', x === b));
+    });
+    if (k === timeShown) b.classList.add('picked');
+    btns.push(b);
+    row.append(b);
+  }
+  app.append(row);
+  const lookFor = (k) =>
+    k === 'morning'
+      ? LOOKS.morning
+      : k === 'afternoon'
+        ? { ...level2Looks[picks.level2Look || 'B'], sky: picks.level2Sky || 'F' }
+        : LOOKS[k];
+  app.append(liveScene(1, () => lookFor(timeShown)));
 }
 
 // ---------------------------------------------------------------- people & city

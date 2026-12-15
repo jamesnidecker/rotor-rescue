@@ -10,9 +10,9 @@ export default {
   name: 'CITY AFTERNOON',
   start: { x: 40, y: 150 },
   music: 'happyHeli',
-  // Afternoon look picked by Jozo and the kids (2026-12-15): B Warm bricks, plain sky.
+  // Afternoon look picked by Jozo and the kids (2026-12-15): B Warm bricks.
   look: 'afternoonB',
-  sky: 'C',
+  sky: 'F', // Soft bands (picked 2026-12-15)
   length: 2760,
 
   buildings: [

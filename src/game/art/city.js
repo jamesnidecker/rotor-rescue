@@ -1,5 +1,5 @@
 import { HEX } from '../../kit/palette.js';
-import { ditherRect, ditherGradient, pixelCircle, seeded } from '../../kit/pixels.js';
+import { ditherRect, ditherGradient, pixelCircle, seeded, recolor } from '../../kit/pixels.js';
 
 // City art for level 1 ("city, morning"), drawn in code.
 // Rule: everything you can crash into is clear and strong; the background is
@@ -11,6 +11,18 @@ export const BUILDING_STYLES = {
     { body: HEX.midGrey, lit: HEX.lightGrey, dark: HEX.darkGrey },
     { body: HEX.lightGrey, lit: HEX.white, dark: HEX.midGrey },
     { body: HEX.darkGrey, lit: HEX.midGrey, dark: HEX.black },
+  ],
+  // sunset: darker buildings with orange sunlit edges
+  dusk: [
+    { body: HEX.darkGrey, lit: HEX.orange, dark: HEX.black },
+    { body: HEX.deepPurple, lit: HEX.hotPink, dark: HEX.midnight },
+    { body: HEX.brown, lit: HEX.orange, dark: HEX.black },
+  ],
+  // night: dark buildings, edges just visible
+  night: [
+    { body: HEX.darkGrey, lit: HEX.midGrey, dark: HEX.black },
+    { body: HEX.deepPurple, lit: HEX.midGrey, dark: HEX.midnight },
+    { body: HEX.midnight, lit: HEX.darkGrey, dark: HEX.black },
   ],
   // warm brick buildings mixed with grey ones
   brick: [
@@ -25,6 +37,8 @@ export const WINDOW_STYLES = {
   morning: [[0.12, HEX.white], [0.55, HEX.skyBlue], [1, HEX.royalBlue]], // sky reflections
   glare: [[0.3, HEX.white], [0.45, HEX.yellow], [0.75, HEX.skyBlue], [1, HEX.royalBlue]], // sun on the glass
   warm: [[0.2, HEX.yellow], [0.4, HEX.white], [0.7, HEX.royalBlue], [1, HEX.skyBlue]], // warm afternoon light
+  dusk: [[0.25, HEX.yellow], [0.45, HEX.orange], [0.75, HEX.deepPurple], [1, HEX.midnight]], // lights coming on
+  night: [[0.45, HEX.yellow], [0.5, HEX.white], [0.8, HEX.midnight], [1, HEX.black]], // lit windows
 };
 
 // One building (x, y = top-left on the canvas, w x h). Windows, edges and a
@@ -146,6 +160,52 @@ export const SKIES = {
       [3, 2, 1].forEach((level, i) => ditherRect(ctx, 0, top + band + i * 2, w, 2, HEX.skyBlue, HEX.royalBlue, level));
     },
   },
+  S: {
+    name: 'Sunset bands',
+    note: 'Purple, pink, orange and yellow bands with short soft edges, a big sun low behind the skyline',
+    draw(ctx, w, top, bottom) {
+      const h = bottom - top;
+      const bands = [
+        [0.0, HEX.deepPurple],
+        [0.22, HEX.hotPink],
+        [0.42, HEX.orange],
+        [0.66, HEX.yellow],
+      ];
+      bands.forEach(([from, col], i) => {
+        const y0 = top + Math.round(h * from);
+        const y1 = i + 1 < bands.length ? top + Math.round(h * bands[i + 1][0]) : bottom;
+        ctx.fillStyle = col;
+        ctx.fillRect(0, y0, w, y1 - y0);
+        if (i > 0) [3, 2, 1].forEach((lv, j) => ditherRect(ctx, 0, y0 + j * 2, w, 2, col, bands[i - 1][1], lv));
+      });
+      // big sun, low, half hidden behind the far skyline
+      ctx.fillStyle = HEX.white;
+      pixelCircle(ctx, Math.round(w * 0.68), bottom - 62, 16);
+    },
+  },
+  N: {
+    name: 'Night',
+    note: 'Midnight blue with a deeper top, stars and a moon',
+    draw(ctx, w, top, bottom) {
+      const h = bottom - top;
+      ctx.fillStyle = HEX.midnight;
+      ctx.fillRect(0, top, w, h);
+      ctx.fillStyle = HEX.black;
+      ctx.fillRect(0, top, w, Math.round(h * 0.14));
+      [3, 2, 1].forEach((lv, j) => ditherRect(ctx, 0, top + Math.round(h * 0.14) + j * 2, w, 2, HEX.midnight, HEX.black, lv));
+      const rnd = seeded(99);
+      for (let i = 0; i < 40; i++) {
+        ctx.fillStyle = rnd() < 0.3 ? HEX.white : HEX.lightGrey;
+        ctx.fillRect(Math.floor(rnd() * w), top + Math.floor(rnd() * h * 0.6), 1, 1);
+      }
+      ctx.fillStyle = HEX.lightGrey; // moon
+      pixelCircle(ctx, Math.round(w * 0.78), top + 34, 8);
+      ctx.fillStyle = HEX.white;
+      pixelCircle(ctx, Math.round(w * 0.78) - 1, top + 33, 7);
+      ctx.fillStyle = HEX.midnight; // crescent bite
+      pixelCircle(ctx, Math.round(w * 0.78) + 4, top + 31, 6);
+    },
+  },
   E: {
     name: 'Deep blue + haze',
     note: 'The deep afternoon blue, with thin haze lines low behind the far skyline',
@@ -238,9 +298,15 @@ export const CLOUDS = {
 };
 
 // All clouds of one version into a wide strip (canvas context), repeating.
-export function drawClouds(ctx, key = 'A') {
+// tint (optional): recolour the clouds, e.g. pink for sunset, purple at night.
+export const CLOUD_TINTS = {
+  sunset: { [HEX.white]: HEX.deepPurple, [HEX.lightGrey]: HEX.midnight },
+  night: { [HEX.white]: HEX.deepPurple, [HEX.lightGrey]: HEX.midnight },
+};
+export function drawClouds(ctx, key = 'A', tint = null) {
   const c = CLOUDS[key] || CLOUDS.A;
   c.layout.forEach(([x, y, w], i) => c.draw(ctx, x, y, w, seeded(i + 11)));
+  if (tint && CLOUD_TINTS[tint]) recolor(ctx.canvas, CLOUD_TINTS[tint]);
 }
 
 // Old single cloud helper (puffy), used by the close-up.
@@ -250,14 +316,19 @@ export function drawCloud(ctx, x, y, w, seed = 1) {
 
 // Far-away skyline: soft, lightly dithered (mostly sky blue with a little royal
 // blue), low and low-contrast so it reads as "far away", never as an obstacle.
+// tone: 'blue' | 'grey' (dotted, soft) or 'purple' (solid silhouette, for sunset/night)
 export function drawSkyline(ctx, width, baseY, seed = 3, tone = 'blue') {
   const far = tone === 'grey' ? HEX.lightGrey : HEX.royalBlue;
+  const solid = tone === 'purple' ? HEX.deepPurple : null;
   const rnd = seeded(seed);
   let x = 0;
   while (x < width) {
     const w = 8 + Math.floor(rnd() * 16);
     const h = 16 + Math.floor(rnd() * 40);
-    ditherRect(ctx, x, baseY - h, w, h, HEX.skyBlue, far, 1);
+    if (solid) {
+      ctx.fillStyle = solid;
+      ctx.fillRect(x, baseY - h, w, h);
+    } else ditherRect(ctx, x, baseY - h, w, h, HEX.skyBlue, far, 1);
     x += w + Math.floor(rnd() * 3);
   }
 }

@@ -26,7 +26,7 @@ import { sound } from '../sound.js';
 import { CHOICES } from '../choices.js';
 import { levelArt, skyCanvas, skylineCanvas, cloudsCanvas, BG_REPEAT } from '../art/level.js';
 import { lookOf } from '../art/looks.js';
-import { birdFlock, makeCars, carX, antennaLightOn } from '../art/details.js';
+import { birdFlock, makeCars, carX, antennaLightOn, PALM } from '../art/details.js';
 import { spriteCanvas } from '../../kit/pixels.js';
 
 const DT = 1 / 120; // fixed physics step: same feel at 60 Hz and 120 Hz
@@ -103,7 +103,7 @@ export default class GameScene extends Phaser.Scene {
     const look = lookOf(getLevel(this.run.level));
     bg(tex(`sky-${look.sky}`, () => skyCanvas(look.sky, HUD_H, GROUND_Y))).setDepth(-30);
     this.skylineImg = bg(tex(`skyline-${look.skyline}`, () => skylineCanvas(look.skyline))).setDepth(-20);
-    this.cloudsImg = bg(tex(`clouds-${look.clouds}`, () => cloudsCanvas(look.clouds))).setDepth(-10).setY(HUD_H);
+    this.cloudsImg = bg(tex(`clouds-${look.clouds}-${look.cloudTint || ''}`, () => cloudsCanvas(look.clouds, look.cloudTint))).setDepth(-10).setY(HUD_H);
 
     // The level itself (buildings, helipad, ground) as one picture.
     const art = levelArt(this.world, look);
@@ -111,7 +111,11 @@ export default class GameScene extends Phaser.Scene {
 
     // Living-city details picked on the picks page (CHOICES.details).
     const on = CHOICES.details;
-    this.birds = on.birds ? [0, 1, 2, 3, 4].map(() => this.add.sprite(0, 0, 'bird', 0).setOrigin(0).setScrollFactor(0).setDepth(-15)) : [];
+    this.birds = on.birds ? birdFlock(0, 0).map(() => this.add.sprite(0, 0, 'bird', 0).setOrigin(0).setScrollFactor(0).setDepth(-15)) : [];
+    if (on.palms) {
+      if (!this.textures.exists('palm')) this.textures.addCanvas('palm', spriteCanvas(PALM));
+      for (const [px, py] of art.info.palms) this.add.image(px, py, 'palm').setOrigin(0).setDepth(1);
+    }
     this.levelWidth = this.world.length + GAME_W;
     this.cars = on.cars
       ? makeCars(this.levelWidth).map((c) => {
