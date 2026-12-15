@@ -1,6 +1,6 @@
 # Rotor Rescue — Scope for release 1 (DRAFT, for Jozo to confirm)
 
-**Version:** 0.2 · 2026-12-15 · Playbook phase 4 "Scope freeze"
+**Version:** 0.3 · 2026-12-15 · Playbook phase 4 "Scope freeze"
 Level 1 approved as "this is the game" (Jozo, 2026-12-15). After Jozo confirms
 this list, everything new goes on the **Later** list at the bottom, unless it
 fixes a real problem found in playtesting.
@@ -30,7 +30,7 @@ fixes a real problem found in playtesting.
 - **Extra life every 10,000 points ("1UP!")** (design doc §4) — to build
 - **After level 12: loop back to level 1, faster** (+15% per loop, max +45%, "LOOP 2" banner) — to build
 - **Pickup spots vary per run** (2–3 possible spots per pickup) — to build
-- **From loop 2: building sections shuffled** from hand-made pieces — to build (question below)
+- **From loop 2: building sections shuffled** from hand-made pieces — to build (DECIDED: in release 1)
 
 **Screens**
 - Title with logo, mini demo, hi-score, sound switches ✅
@@ -48,7 +48,8 @@ fixes a real problem found in playtesting.
 
 ## Questions for Jozo before the freeze
 1. ~~Online high score list~~ → **DECIDED: in release 1** (Jozo, 2026-12-15). Built near the end; Claude proposes the setup (service, privacy) first (design doc §10).
-2. **Shuffled building sections from loop 2** ("loop 2" = the second time through, after level 12): in release 1, or Later? — still open, only relevant once all 12 levels exist.
+2. ~~Shuffled building sections from loop 2~~ → **DECIDED: in release 1** (Jozo, 2026-12-15). "Loop 2" = the second time through, after level 12. Loop 1 stays exactly as designed; from loop 2 each level is put together from its hand-made sections in a different order.
+   - **Consequence for building levels:** from now on every level is made of **sections** (pieces that start and end at a safe, open height, so any order works). Levels 1–3 get split into sections later. `npm run check` will test that every shuffled order is still finishable.
 3. ~~Easy mode~~ → **DECIDED: Later** (Jozo, 2026-12-15).
 
 ## Later (ideas parked, not in release 1)

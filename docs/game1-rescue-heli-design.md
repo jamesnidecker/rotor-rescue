@@ -1,6 +1,6 @@
 # Rotor Rescue — Game Design
 
-**Version:** 0.29 · 2026-12-15
+**Version:** 0.30 · 2026-12-15
 **Studio:** 8Blip Arcade
 **App Store title:** Rotor Rescue · **Subtitle (proposal):** 8-bit Heli Rescue Arcade
 **Replaces:** the dodge game as game #1 (the dodge game moves to "later")
@@ -213,6 +213,7 @@ Each update: new location(s), one new obstacle type, one new music track, new se
 | 0.7 | 2026-11-23 | Locked: 10 levels per update, cap 42. Level 12 is a neon futuristic city finale. |
 | 0.8 | 2026-11-23 | Name locked: Rotor Rescue. Build brief for milestone 1 written. |
 | 0.9 | 2026-11-23 | Locked: portrait, iPad arcade cabinet frame. Added difficulty target with measurable playtest targets, sawtooth curve and a local-only playtest stats screen. Copied into the repo's `docs/` folder on 2026-11-24; build order now lives in the playbook. |
+| 0.30 | 2026-12-15 | DECIDED (Jozo): shuffled building sections from loop 2 are IN release 1. Levels are built from sections that start and end at a safe, open height, so they can be shuffled; the check script will test shuffled orders. All three open scope questions are now answered. |
 | 0.29 | 2026-12-15 | Scope: online high score list IN release 1; easy mode LATER; shuffle-from-loop-2 still open. **Level 3 "City, sunset"** built: tunnels and overhangs as (a) towers up to the top of the screen with a passage straight through (sky bridges between towers don't work side-on: the tower blocks the way under the bridge) and (b) big billboards hanging from the top ("8BLIP" signs), drawn as one solid block. 4 steps: high sign over open ground + wide passage → sign just above a low roof (60–90 px of room) → crate inside a passage, person right after a sign → short narrow passage, helipad. Sunset look, music Rooftop Run, intro tip "FLY UNDER AND THROUGH". Narrowest opening 60 px (helicopter 10 px); rescues easier than level 2 (sawtooth: new obstacle first). |
 | 0.28 | 2026-12-15 | **Level 1 approved** by Jozo ("level 1 is good"): vertical slice gate passed. Scope freeze started: draft list in `docs/scope-release-1.md` for Jozo to confirm. |
 | 0.27 | 2026-12-15 | DECIDED (Jozo): small details change per level (set in each level file). Palm trees only in level 2, not in level 1. Later levels get their own small touches. Jozo: level 1 looks good — one more play before the verdict. |
