@@ -1,6 +1,6 @@
 # Rotor Rescue — Game Design
 
-**Version:** 0.25 · 2026-12-15
+**Version:** 0.26 · 2026-12-15
 **Studio:** 8Blip Arcade
 **App Store title:** Rotor Rescue · **Subtitle (proposal):** 8-bit Heli Rescue Arcade
 **Replaces:** the dodge game as game #1 (the dodge game moves to "later")
@@ -213,6 +213,7 @@ Each update: new location(s), one new obstacle type, one new music track, new se
 | 0.7 | 2026-11-23 | Locked: 10 levels per update, cap 42. Level 12 is a neon futuristic city finale. |
 | 0.8 | 2026-11-23 | Name locked: Rotor Rescue. Build brief for milestone 1 written. |
 | 0.9 | 2026-11-23 | Locked: portrait, iPad arcade cabinet frame. Added difficulty target with measurable playtest targets, sawtooth curve and a local-only playtest stats screen. Copied into the repo's `docs/` folder on 2026-11-24; build order now lives in the playbook. |
+| 0.26 | 2026-12-15 | Kids' picks: GAME OVER jingle C "Falling arpeggio", logo C "Sunset stripes", iPad cabinet B "Score panels". Changed (Jozo): the logo letters do **not** animate (no drop-in, no shine) — replaces the animated title from §8. |
 | 0.25 | 2026-12-15 | Level 1 sky: Jozo liked both M1 (soft morning) and M3 (morning glow) → M4 combines them (soft white-blue towards the horizon + warm glow at the bottom), now in the game to judge. Idea: keep M3 for a later morning level (e.g. level 5, harbour, foggy morning). |
 | 0.24 | 2026-12-15 | Milestone 2 finishing pieces, each with versions on the picks page: **GAME OVER jingle** (A Sad slide — in the game until picked, B Wah-wah-wah-waaah, C Falling arpeggio); **logo** in own chunky 3D pixel letters with outline, depth edge and shadow (A Classic yellow/red/purple — in the game, B Hot pink, C Sunset stripes), letters drop in one by one on the title screen and a shine sweeps across every 5 s; **iPad cabinet** side panels on wide screens, same pixel size as the game (A Marquee — logo letters standing up, sunset stripes; B Score panels — score, hi-score, level, lives; C Neon stripes — 8BLIP ARCADE). Smooth morning skies M1–M3 on the picks page for level 1. |
 | 0.23 | 2026-12-15 | DECIDED (Jozo): skies may be smooth gradients (style guide 0.3). Sunset sky = SM smooth gradient (for level 3). Level 2 gets a smooth afternoon sky (deep blue fading into sky blue) instead of the soft bands. |
