@@ -25,9 +25,10 @@ for (const level of LEVELS) {
   // Openings: room under each hanging sign (down to the roof or street below)
   // and the height of each passage through a tower. Smaller = harder.
   const openings = [];
-  for (const o of w.solids.filter((s) => s.kind === 'overhang')) {
-    const below = w.solids.filter((s) => s.kind !== 'overhang' && s.x < o.x + o.w && s.x + s.w > o.x).reduce((m, s) => Math.min(m, s.y), 304);
-    openings.push(['sign', o.x, below - (o.y + o.h)]);
+  const hanging = ['overhang', 'craneLoad', 'craneCable', 'craneArm'];
+  for (const o of w.solids.filter((s) => s.kind === 'overhang' || s.kind === 'craneLoad')) {
+    const below = w.solids.filter((s) => !hanging.includes(s.kind) && s.x < o.x + o.w && s.x + s.w > o.x).reduce((m, s) => Math.min(m, s.y), 304);
+    openings.push([o.kind === 'craneLoad' ? 'crane load' : 'sign', o.x, below - (o.y + o.h)]);
   }
   for (const f of w.solids.filter((s) => s.hole)) openings.push(['passage', f.x, f.hole.h]);
   for (const [kind, x, h] of openings) console.log(`  ${kind} at x=${x}: ${h} px of room (helicopter is 10 px)`);

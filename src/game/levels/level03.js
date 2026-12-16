@@ -1,6 +1,9 @@
-// LEVEL 3 — city, sunset. New: tunnels and overhangs (design doc §6).
-//   - hanging signs: big billboards hanging from the top; fly underneath
-//   - passages: towers up to the top of the screen with a hole straight through
+// LEVEL 3 — city, sunset, a building site. New: tunnels and overhangs (design doc §6).
+//   - construction cranes: the arm along the top, a bundle of steel beams
+//     hanging from two cables; fly underneath the load
+//   - unfinished skyscrapers up to the top of the screen, with one completely
+//     empty floor to fly through (Jozo, 2026-12-16: makes more sense than
+//     hanging signs and holes in buildings)
 // 4 steps (docs/8blip-playbook.md):
 //   1 intro: one high sign over open space; a first wide passage
 //   2 development: a sign right above a low roof (a short "tunnel"),
@@ -42,10 +45,10 @@ export default {
   ],
 
   overhangs: [
-    { x: 390, w: 70, depth: 90 }, // 1: high, over open ground
-    { x: 920, w: 70, depth: 120 }, // 2: just above a low roof
-    { x: 1290, w: 60, depth: 140 }, // 3
-    { x: 1800, w: 60, depth: 130 }, // 4: person right after it
+    { x: 390, w: 70, depth: 90, type: 'crane' }, // 1: high, over open ground
+    { x: 920, w: 70, depth: 120, type: 'crane' }, // 2: just above a low roof
+    { x: 1290, w: 60, depth: 140, type: 'crane' }, // 3
+    { x: 1800, w: 60, depth: 130, type: 'crane' }, // 4: person right after it
   ],
 
   // 5 people + 2 crates

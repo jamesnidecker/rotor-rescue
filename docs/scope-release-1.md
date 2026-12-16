@@ -12,7 +12,7 @@ fixes a real problem found in playtesting.
 |---|---|---|---|
 | 1 | City, morning | Buildings and gaps (tutorial) | ✅ done |
 | 2 | City, afternoon | Narrower gaps, crates | ✅ done |
-| 3 | City, sunset | First tunnels and overhangs (static): passages through towers, hanging signs | ✅ built, to playtest |
+| 3 | City, sunset — building site | First tunnels and overhangs (static): unfinished skyscrapers with an open floor, construction cranes | ✅ built, to playtest |
 | 4 | City, night (lit windows) | Longer tunnels | |
 | 5 | Harbour, foggy morning | Swinging crane hooks | |
 | 6 | Harbour, sunset | Crane hooks in tighter spots | |

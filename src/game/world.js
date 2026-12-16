@@ -12,6 +12,10 @@ export const PERSON_H = 6;
 //     bottom/top = height of the hole's floor and ceiling above the ground.
 //   overhangs: { x, w, depth } — a big sign hanging down from the top of the
 //     screen, `depth` px deep. You fly underneath it.
+//   overhangs: { x, w, depth, type: 'crane' } — a construction crane: its arm
+//     along the top, two cables, and a bundle of steel beams hanging so that
+//     its bottom is `depth` px below the top. Only the arm, the cables and the
+//     load are solid; the space between the cables above the load is free.
 //   people: { x, floor: true } — standing on the floor inside a passage.
 export function buildWorld(level) {
   const solids = [];
@@ -29,7 +33,19 @@ export function buildWorld(level) {
     solids.push({ x: b.x, y: holeBottom, w: b.w, h: GROUND_Y - holeBottom, kind: 'floor', shade, part: 'lower', group, hole: { y: holeTop, h: holeBottom - holeTop } });
   });
   for (const o of level.overhangs || []) {
-    solids.push({ x: o.x, y: CEILING_Y, w: o.w, h: o.depth, kind: 'overhang' });
+    if (o.type !== 'crane') {
+      solids.push({ x: o.x, y: CEILING_Y, w: o.w, h: o.depth, kind: 'overhang' });
+      continue;
+    }
+    const loadH = 12;
+    const loadY = CEILING_Y + o.depth - loadH;
+    const armH = 8;
+    const crane = { x: o.x, w: o.w, armY: CEILING_Y, armH, loadY, loadH };
+    solids.push({ x: o.x - 10, y: CEILING_Y, w: o.w + 20, h: armH, kind: 'craneArm', crane });
+    for (const cx of [o.x + 6, o.x + o.w - 8]) {
+      solids.push({ x: cx, y: CEILING_Y + armH, w: 2, h: loadY - (CEILING_Y + armH), kind: 'craneCable' });
+    }
+    solids.push({ x: o.x, y: loadY, w: o.w, h: loadH, kind: 'craneLoad' });
   }
 
   const p = level.helipad;
