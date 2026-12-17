@@ -68,7 +68,7 @@ for (const level of LEVELS) {
     console.log(line);
     if (!r.finishable || r.bestRescued < r.total) ok = false;
   }
-  const secs = (level.helipad.x - level.start.x) / DEFAULT_TUNING.forwardSpeed;
+  const secs = (buildWorld(level).pad.x - level.start.x) / DEFAULT_TUNING.forwardSpeed;
   console.log(`Level ${level.id}: about ${secs.toFixed(0)} s of flying at default speed`);
 }
 process.exit(ok ? 0 : 1);

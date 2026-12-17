@@ -111,7 +111,81 @@ const DRAFT_3 = buildSong({
   drums: ['k..hs.h.k.k.s.h.', 'k..hs.h.k.k.s.hs'],
 });
 
-export const LEVEL_THEMES = [DRAFT_1, DRAFT_2, DRAFT_3];
+// Night drafts (level 4) — calmer, a bit mysterious, still driving.
+// Draft 4 — "Night Flight": A minor, 132 BPM, thin pulse lead, walking bass.
+const NIGHT_A_CHORDS = ['Am', 'F', 'G', 'Em', 'Am', 'F', 'G', 'E'];
+const NIGHT_B_CHORDS = ['F', 'G', 'Am', 'Am', 'Dm', 'F', 'G', 'E'];
+const NIGHT_A = [
+  [['E5', 2], ['A5', 2], ['C6', 3], ['B5', 1]],
+  [['A5', 2], ['F5', 2], ['C6', 4]],
+  [['B5', 2], ['G5', 2], ['D6', 3], ['C6', 1]],
+  [['B5', 4], ['G5', 2], ['E5', 2]],
+  [['E5', 1], ['A5', 1], ['C6', 2], ['E6', 3], ['D6', 1]],
+  [['C6', 2], ['A5', 2], ['F5', 4]],
+  [['G5', 2], ['B5', 2], ['D6', 2], ['B5', 2]],
+  [['G#5', 4], ['r', 2], ['E5', 2]],
+];
+const NIGHT_B = [
+  [['F5', 1], ['A5', 1], ['C6', 2], ['F6', 2], ['E6', 2]],
+  [['D6', 2], ['B5', 2], ['G5', 4]],
+  [['E6', 3], ['C6', 1], ['A5', 2], ['C6', 2]],
+  [['E6', 6], ['r', 2]],
+  [['D6', 2], ['F6', 2], ['A6', 2], ['F6', 2]],
+  [['C6', 2], ['A5', 2], ['F5', 2], ['A5', 2]],
+  [['B5', 2], ['D6', 2], ['G6', 2], ['D6', 2]],
+  [['B5', 4], ['G#5', 2], ['r', 2]],
+];
+const DRAFT_4 = buildSong({
+  name: 'Draft 4 — Night Flight',
+  bpm: 132,
+  chords: AAB(NIGHT_A_CHORDS, NIGHT_B_CHORDS),
+  melody: AAB(NIGHT_A, NIGHT_B),
+  lead: 'pulse12',
+  leadVol: 0.17,
+  arp: 'pulse25',
+  arpVol: 0.04,
+  arpOctave: 4,
+  bassStyle: 'walk',
+  drums: ['k...h...s...h...', 'k...h.h.s...h.hh'],
+  drumVol: 0.7,
+});
+
+// Draft 5 — "Moonlight Run": E minor, 140 BPM, square lead, steady 8th bass.
+const MOON_A_CHORDS = ['Em', 'C', 'G', 'D', 'Em', 'C', 'D', 'Em'];
+const MOON_B_CHORDS = ['C', 'D', 'Em', 'Em', 'C', 'D', 'Bm', 'Em'];
+const MOON_A = [
+  [['E5', 1], ['G5', 1], ['B5', 2], ['E6', 2], ['B5', 2]],
+  [['C6', 2], ['G5', 2], ['E5', 2], ['G5', 2]],
+  [['D6', 1], ['B5', 1], ['G5', 2], ['B5', 2], ['D6', 2]],
+  [['F#6', 3], ['E6', 1], ['D6', 2], ['A5', 2]],
+  [['B5', 2], ['E6', 2], ['G6', 2], ['F#6', 1], ['E6', 1]],
+  [['E6', 2], ['C6', 2], ['G5', 4]],
+  [['F#5', 2], ['A5', 2], ['D6', 2], ['C6', 2]],
+  [['B5', 6], ['r', 2]],
+];
+const MOON_B = [
+  [['G5', 2], ['C6', 2], ['E6', 2], ['G6', 2]],
+  [['F#6', 2], ['D6', 2], ['A5', 4]],
+  [['G6', 2], ['E6', 2], ['B5', 2], ['E6', 2]],
+  [['B5', 6], ['r', 2]],
+  [['C6', 1], ['E6', 1], ['G6', 2], ['E6', 2], ['C6', 2]],
+  [['D6', 1], ['F#6', 1], ['A6', 2], ['F#6', 2], ['D6', 2]],
+  [['B5', 2], ['D6', 2], ['F#6', 2], ['D6', 2]],
+  [['E6', 4], ['B5', 2], ['r', 2]],
+];
+const DRAFT_5 = buildSong({
+  name: 'Draft 5 — Moonlight Run',
+  bpm: 140,
+  chords: AAB(MOON_A_CHORDS, MOON_B_CHORDS),
+  melody: AAB(MOON_A, MOON_B),
+  lead: 'square',
+  leadVol: 0.13,
+  arp: 'pulse12',
+  arpVol: 0.05,
+  drums: ['k.h.s.h.k.h.s.h.', 'k.h.s.h.k.k.s.hh'],
+});
+
+export const LEVEL_THEMES = [DRAFT_1, DRAFT_2, DRAFT_3, DRAFT_4, DRAFT_5];
 
 // Tracks by name, for the level files (level.music).
 // Decided (Jozo, 2026-11-26): Sky Patrol for level 1, Happy Heli for level 2.
@@ -119,4 +193,6 @@ export const LEVEL_TRACKS = {
   skyPatrol: DRAFT_1,
   rooftopRun: DRAFT_2,
   happyHeli: DRAFT_3,
+  nightFlight: DRAFT_4, // level 4 (until picked)
+  moonlightRun: DRAFT_5,
 };

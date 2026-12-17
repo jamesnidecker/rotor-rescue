@@ -26,7 +26,8 @@ import { sound } from '../sound.js';
 import { CHOICES } from '../choices.js';
 import { levelArt, skyCanvas, skylineCanvas, cloudsCanvas, BG_REPEAT } from '../art/level.js';
 import { lookOf } from '../art/looks.js';
-import { birdFlock, makeCars, carX, antennaLightOn, PALM } from '../art/details.js';
+import { birdFlock, makeCars, carX, antennaLightOn, PALM, warningLightOn, TWINKLES, twinkleOn, planeLights, STREET_LIGHT, AMBULANCE } from '../art/details.js';
+import { sheetCanvas } from '../../kit/pixels.js';
 import { spriteCanvas } from '../../kit/pixels.js';
 
 const DT = 1 / 120; // fixed physics step: same feel at 60 Hz and 120 Hz
@@ -118,13 +119,33 @@ export default class GameScene extends Phaser.Scene {
       for (const [px, py] of art.info.palms) this.add.image(px, py, 'palm').setOrigin(0).setDepth(1);
     }
     this.levelWidth = this.world.length + GAME_W;
-    this.cars = on.cars
-      ? makeCars(this.levelWidth).map((c) => {
+    this.cars = on.cars || on.nightCars
+      ? makeCars(this.levelWidth, !!on.nightCars).map((c) => {
           const key = `car-${c.sprite.join('')}`;
           if (!this.textures.exists(key)) this.textures.addCanvas(key, spriteCanvas(c.sprite));
           return { c, img: this.add.image(0, 0, key).setOrigin(0).setDepth(1) };
         })
       : [];
+    // Night details (level 4).
+    const img = (key, rows) => (this.textures.exists(key) || this.textures.addCanvas(key, spriteCanvas(rows)), key);
+    this.warnLights = on.warningLights ? art.info.warn.map(([wx, wy]) => this.add.rectangle(wx, wy, 2, 1, PAL.red).setOrigin(0).setDepth(1)) : [];
+    this.twinkles = on.stars ? TWINKLES.map((s) => ({ s, r: this.add.rectangle(s.x, s.y, 1, 1, PAL.white).setOrigin(0).setScrollFactor(0).setDepth(-25) })) : [];
+    this.planeDots = on.plane ? [0, 1, 2].map(() => this.add.rectangle(0, 0, 1, 1, PAL.white).setOrigin(0).setScrollFactor(0).setDepth(-25)) : [];
+    if (on.streetLights) {
+      img('street-light', STREET_LIGHT);
+      for (const [sx, sy] of art.info.streetLights) {
+        this.add.image(sx, sy, 'street-light').setOrigin(0).setDepth(1);
+        for (let k = -3; k <= 4; k += 2) this.add.rectangle(sx + k, sy + 13, 1, 1, PAL.yellow).setOrigin(0).setDepth(1);
+      }
+    }
+    this.ambulance = null;
+    if (on.ambulance && art.info.ambulance) {
+      if (!this.textures.exists('ambulance')) {
+        const tex = this.textures.addCanvas('ambulance', sheetCanvas(AMBULANCE));
+        AMBULANCE.forEach((_, i) => tex.add(i, 0, i * 12, 0, 12, 6));
+      }
+      this.ambulance = this.add.sprite(art.info.ambulance[0], art.info.ambulance[1], 'ambulance', 0).setOrigin(0).setDepth(1);
+    }
     this.antennaLights = on.antennaLights
       ? art.info.lights.map(([lx, ly]) => this.add.rectangle(lx, ly, 1, 1, PAL.white).setOrigin(0).setDepth(1))
       : [];
@@ -675,6 +696,10 @@ export default class GameScene extends Phaser.Scene {
     const t = now / 1000;
     const blink = antennaLightOn(t);
     this.antennaLights.forEach((l) => l.setVisible(blink));
+    const warn = warningLightOn(t);
+    this.warnLights.forEach((l) => l.setVisible(warn));
+    this.twinkles.forEach(({ s, r }) => r.setVisible(twinkleOn(s, t)));
+    if (this.ambulance) this.ambulance.setFrame(Math.floor(t * 4) % 2);
 
     // Hover gauge display (hover-limit mode 2), see tuning 'gaugeDisplay':
     //   0 = small meter in the HUD + helicopter flashes when almost empty
@@ -706,6 +731,14 @@ export default class GameScene extends Phaser.Scene {
     // Far-away birds (screen positions) and cars on the road (world positions).
     if (this.birds.length) {
       birdFlock(sx, t).forEach((b, i) => this.birds[i].setPosition(b.x, b.y).setFrame(b.frame));
+    }
+    if (this.planeDots.length) {
+      const lights = planeLights(sx, t);
+      this.planeDots.forEach((d, i) => {
+        const l = lights[i];
+        d.setVisible(!!l);
+        if (l) d.setPosition(l.x, l.y).setFillStyle(l.color);
+      });
     }
     for (const { c, img } of this.cars) {
       const x = carX(c, t, this.levelWidth);

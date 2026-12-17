@@ -6,7 +6,7 @@ import { LEVELS } from './levels/index.js';
 const levelById = (id) => LEVELS.find((l) => l.id === id) ?? LEVELS[0];
 
 export function levelLength(id) {
-  return levelById(id).length;
+  return buildWorld(levelById(id)).length;
 }
 
 // Draws a whole level as a thin strip with a red dot per crash (stats screen).

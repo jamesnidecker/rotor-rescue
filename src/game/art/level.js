@@ -7,7 +7,7 @@ import { drawText2D } from '../../kit/fontAtlas.js';
 // Roofs with people get no rooftop details, so nothing hides a person.
 // `info` (optional) receives { windows, lights } positions for animated details.
 export function levelCanvas(world, info = null, look = {}) {
-  if (info) Object.assign(info, { windows: info.windows || [], lights: info.lights || [], palms: info.palms || [] });
+  if (info) Object.assign(info, { windows: info.windows || [], lights: info.lights || [], palms: info.palms || [], warn: [], streetLights: [], ambulance: null });
   const c = document.createElement('canvas');
   c.width = world.length + GAME_W;
   c.height = GAME_H;
@@ -39,6 +39,19 @@ export function levelCanvas(world, info = null, look = {}) {
       g.fillRect(s.x, s.y, s.w, 4);
     }
   });
+  // Night details: warning lights on tall roofs and crane arm ends, streetlights
+  // along the road (not in front of the helipad), an ambulance by the helipad.
+  if (info) {
+    for (const s of world.solids) {
+      if (s.kind === 'building' && !s.tower && s.h >= 120) info.warn.push([s.x + Math.floor(s.w / 2) - 1, s.y - 1]);
+      if (s.kind === 'craneArm') info.warn.push([s.x, s.y + 3], [s.x + s.w - 2, s.y + 3]);
+    }
+    for (let x = 30; x < world.length; x += 64) {
+      if (x > world.pad.x - 40 && x < world.pad.x + world.pad.w + 10) continue;
+      info.streetLights.push([x, GROUND_Y - 12]);
+    }
+    info.ambulance = [world.pad.x - 30, GROUND_Y - 6];
+  }
   // Palm tree spots: the middle of each gap between buildings that is wide
   // enough, never right in front of the helipad. (Drawn as a detail.)
   if (info) {

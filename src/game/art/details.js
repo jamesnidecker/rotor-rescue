@@ -48,10 +48,19 @@ export const PALM = [
   '...UUU...',
 ];
 const CAR_COLOURS = ['R', 'Y', 'C', 'W', 'O', 'B'];
-const carSprite = (c, flip) => CAR.map((r) => {
+// At night: dark car, yellow headlight at the front, red taillight at the back.
+const NIGHT_CAR = ['.DDD...', 'RDDDDDY', '.K...K.'];
+const carSprite = (c, flip, night = false) => (night ? NIGHT_CAR : CAR).map((r) => {
   const row = r.replace(/X/g, c);
   return flip ? [...row].reverse().join('') : row;
 });
+
+// Night details (level 4)
+export const STREET_LIGHT = ['YY.', '.M.', '.M.', '.M.', '.M.', '.M.', '.M.', '.M.', '.M.', '.M.', '.M.', 'MMM'];
+export const AMBULANCE = [
+  ['....B.......', '.WWWWWWWWW..', 'WWWWWRWWWWWW', 'WWWWRRRWWWCW', 'WWWWWRWWWWWW', '.KK......KK.'],
+  ['....C.......', '.WWWWWWWWW..', 'WWWWWRWWWWWW', 'WWWWRRRWWWCW', 'WWWWWRWWWWWW', '.KK......KK.'],
+];
 
 // How far-away things are drawn (picked on the picks page):
 //   blue  = soft blue silhouettes, the same colour as the far skyline
@@ -79,10 +88,17 @@ export const DETAILS = {
   antennaLights: { name: 'Blinking antenna lights', note: 'Red lights on the antennas' },
   windows: { name: 'Windows switching on and off', note: 'Now and then a window lights up' },
   palms: { name: 'Palm trees at street level', note: 'Small palms between the buildings, at street level' },
+  // night (level 4)
+  warningLights: { name: 'Blinking red warning lights (night)', note: 'On top of tall buildings and crane arms, like real skyscrapers' },
+  stars: { name: 'Twinkling stars (night)', note: 'A few stars slowly light up and fade' },
+  plane: { name: 'Plane far away (night)', note: 'Only its blinking wing lights, high in the sky' },
+  nightCars: { name: 'Cars with headlights (night)', note: 'Yellow headlights at the front, red at the back' },
+  streetLights: { name: 'Streetlights (night)', note: 'Along the road, each with a little pool of light' },
+  ambulance: { name: 'Ambulance at the helipad (night)', note: 'Waiting with flashing blue lights' },
 };
 
 // Cars: fixed set, deterministic, spread over the level.
-export function makeCars(levelWidth) {
+export function makeCars(levelWidth, night = false) {
   const rnd = seeded(42);
   const cars = [];
   for (let i = 0; i < Math.ceil(levelWidth / 90); i++) {
@@ -91,7 +107,7 @@ export function makeCars(levelWidth) {
       x: rnd() * levelWidth,
       y: right ? GROUND_Y + 4 : GROUND_Y + 10,
       speed: (right ? 1 : -1) * (24 + rnd() * 26),
-      sprite: carSprite(CAR_COLOURS[i % CAR_COLOURS.length], !right),
+      sprite: carSprite(CAR_COLOURS[i % CAR_COLOURS.length], !right, night),
     });
   }
   return cars;
@@ -120,9 +136,35 @@ export function carX(c, t, width) {
   return (((c.x + c.speed * t) % width) + width) % width;
 }
 export const antennaLightOn = (t) => Math.floor(t * 1.5) % 2 === 0;
+// Slow warning-light blink: on 0.6 s, off 0.6 s.
+export const warningLightOn = (t) => Math.floor(t / 0.6) % 2 === 0;
+
+// Twinkling stars: fixed spots in the sky, each with its own rhythm.
+const starRnd = seeded(321);
+export const TWINKLES = Array.from({ length: 14 }, () => ({
+  x: Math.floor(starRnd() * GAME_W),
+  y: HUD_H + 4 + Math.floor(starRnd() * 150),
+  period: 1.5 + starRnd() * 2.5,
+  phase: starRnd() * 6,
+}));
+export const twinkleOn = (s, t) => Math.sin((t + s.phase) * ((2 * Math.PI) / s.period)) > 0.4;
+
+// The far-away plane: only lights, crossing right-to-left high up.
+export function planeLights(cam, t) {
+  const span = GAME_W + 200;
+  const x = Math.round(GAME_W + 40 - ((((t * 7 + cam * 0.05) % span) + span) % span));
+  const y = HUD_H + 22;
+  const strobe = (t % 1.2) < 0.08;
+  return [
+    { x, y, color: HEX.red },
+    { x: x + 7, y, color: HEX.green },
+    ...(strobe ? [{ x: x + 3, y: y - 1, color: HEX.white }] : []),
+  ];
+}
 
 export function createDetails(level) {
   const cars = makeCars(level.width);
+  const nightCars = makeCars(level.width, true);
   const winRnd = seeded(7);
   const winOn = new Map(); // window index -> until time
   return {
@@ -143,6 +185,17 @@ export function createDetails(level) {
       if (on.birds) {
         const frames = birdFrames(style);
         for (const b of birdFlock(cam, t)) drawSprite(g, frames[b.frame], b.x, b.y);
+      }
+    },
+    // Night sky details (screen positions, behind everything else far away).
+    drawSky(g, on, cam, t) {
+      if (on.stars) {
+        g.fillStyle = HEX.white;
+        for (const s of TWINKLES) if (twinkleOn(s, t)) g.fillRect(s.x, s.y, 1, 1);
+      }
+      if (on.plane) for (const l of planeLights(cam, t)) {
+        g.fillStyle = l.color;
+        g.fillRect(l.x, l.y, 1, 1);
       }
     },
     // Things on the buildings and road (drawn on top of the level picture).
@@ -171,8 +224,24 @@ export function createDetails(level) {
       if (on.palms) {
         for (const [px, py] of level.palms || []) if (px - cam > -10 && px - cam < GAME_W + 2) drawSprite(g, PALM, px - cam, py);
       }
-      if (on.cars) {
-        for (const c of cars) {
+      if (on.streetLights) {
+        for (const [sx, sy] of level.streetLights || []) {
+          if (sx - cam < -6 || sx - cam > GAME_W + 2) continue;
+          drawSprite(g, STREET_LIGHT, sx - cam, sy);
+          g.fillStyle = HEX.yellow; // little pool of light on the road
+          for (let k = -3; k <= 4; k += 2) g.fillRect(sx - cam + k, sy + 13, 1, 1);
+        }
+      }
+      if (on.warningLights && warningLightOn(t)) {
+        g.fillStyle = HEX.red;
+        for (const [wx, wy] of level.warn || []) if (wx - cam > -2 && wx - cam < GAME_W + 2) g.fillRect(wx - cam, wy, 2, 1);
+      }
+      if (on.ambulance && level.ambulance) {
+        const [ax, ay] = level.ambulance;
+        drawSprite(g, AMBULANCE[Math.floor(t * 4) % 2], ax - cam, ay);
+      }
+      if (on.cars || on.nightCars) {
+        for (const c of on.nightCars ? nightCars : cars) {
           const x = carX(c, t, level.width) - cam;
           if (x > -8 && x < GAME_W + 8) drawSprite(g, c.sprite, Math.round(x), c.y);
         }

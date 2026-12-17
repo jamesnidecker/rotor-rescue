@@ -93,9 +93,11 @@ function liveScene(levelId, getLook) {
     const sx = Math.round(cam * 0.3) % 720;
     g.drawImage(skyline, -sx, 0);
     g.drawImage(skyline, 720 - sx, 0);
-    details.drawFar(g, picks.details, cam, now / 1000, picks.silhouettes);
+    const on = { ...picks.details, ...(look.details || {}) }; // a look can bring its own details (night)
+    details.drawSky(g, on, cam, now / 1000);
+    details.drawFar(g, on, cam, now / 1000, picks.silhouettes);
     g.drawImage(strip, -cam, 0);
-    details.drawNear(g, picks.details, cam, now / 1000);
+    details.drawNear(g, on, cam, now / 1000);
     const wave = Math.floor(now / 350) % 2;
     for (const p of world.people) {
       if (p.kind === 'crate') drawSprite(g, CRATE, Math.round(p.x - cam - 1), p.roofY - 5);
@@ -345,7 +347,7 @@ TITLE_THEMES.forEach((song, i) => {
 app.append(el('h2', {}, '7b. Music while flying'));
 app.append(el('p', { className: 'note' }, 'Three drafts of the in-level music, about 40 seconds each, looping. It should be fun to fly to and not annoying after many rounds. Tap the one you like best.'));
 const levelBtns = [];
-LEVEL_THEMES.forEach((song, i) => {
+LEVEL_THEMES.slice(0, 3).forEach((song, i) => {
   const play = el('button', { className: 'play' }, `▶ ${song.name}`);
   play.addEventListener('click', () => music.play(song));
   const pick = el('button', {}, 'Favourite');
@@ -356,6 +358,22 @@ LEVEL_THEMES.forEach((song, i) => {
     refresh();
   });
   levelBtns.push(pick);
+  app.append(el('div', { className: 'sound' }, play, pick));
+});
+app.append(el('h2', {}, '7c. Night music (level 4)'));
+app.append(el('p', { className: 'note' }, 'Two drafts for the night: calmer and a bit mysterious. Tap the one you like best.'));
+const nightBtns = [];
+LEVEL_THEMES.slice(3).forEach((song, i) => {
+  const play = el('button', { className: 'play' }, `▶ ${song.name}`);
+  play.addEventListener('click', () => music.play(song));
+  const pick = el('button', {}, 'Favourite');
+  pick.dataset.night = String(i + 4);
+  pick.addEventListener('click', () => {
+    picks.nightMusic = String(i + 4);
+    savePicks();
+    refresh();
+  });
+  nightBtns.push(pick);
   app.append(el('div', { className: 'sound' }, play, pick));
 });
 const stopBtn = el('button', {}, '■ Stop music');
@@ -451,6 +469,7 @@ copyBtn.addEventListener('click', async () => {
     `details on: ${Object.entries(DETAILS).filter(([k]) => picks.details[k]).map(([, d]) => d.name).join(', ') || 'none'}`,
     `clouds: ${picks.clouds} (${CLOUDS[picks.clouds].name})`,
     `title theme: ${picks.theme ? TITLE_THEMES[Number(picks.theme) - 1]?.name ?? picks.theme : '-'}`,
+    `night music (level 4): ${picks.nightMusic ? LEVEL_THEMES[Number(picks.nightMusic) - 1]?.name : '-'}`,
     `music while flying: ${picks.levelMusic ? LEVEL_THEMES[Number(picks.levelMusic) - 1]?.name : '-'}`,
     `logo: ${picks.logo ? `${picks.logo} (${LOGO_STYLES[picks.logo].name})` : '-'}`,
     `iPad cabinet: ${picks.cabinet ? CABINET_STYLES[picks.cabinet].name : '-'}`,
@@ -470,5 +489,6 @@ function refresh() {
     b.textContent = `${on ? 'ON' : 'OFF'}: ${d.name}`;
   }
   levelBtns.forEach((b) => b.classList.toggle('picked', picks.levelMusic === b.dataset.level));
+  nightBtns.forEach((b) => b.classList.toggle('picked', picks.nightMusic === b.dataset.night));
 }
 refresh();

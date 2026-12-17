@@ -109,6 +109,28 @@ function smoothSky(ctx, w, top, bottom, stops) {
   ctx.fillRect(0, top, w, bottom - top);
 }
 
+// Stars (fixed; some twinkle on top in the game) and a crescent moon.
+export const STAR_SEED = 99;
+function nightStarsAndMoon(ctx, w, top, bottom) {
+  const h = bottom - top;
+  const rnd = seeded(STAR_SEED);
+  for (let i = 0; i < 40; i++) {
+    ctx.fillStyle = rnd() < 0.3 ? HEX.white : HEX.lightGrey;
+    ctx.fillRect(Math.floor(rnd() * w), top + Math.floor(rnd() * h * 0.6), 1, 1);
+  }
+  const mx = Math.round(w * 0.78);
+  ctx.fillStyle = HEX.lightGrey;
+  pixelCircle(ctx, mx, top + 34, 8);
+  ctx.fillStyle = HEX.white;
+  pixelCircle(ctx, mx - 1, top + 33, 7);
+  const g = ctx.createLinearGradient(0, top, 0, bottom); // bite out of the moon in sky colour
+  g.addColorStop(0, HEX.black);
+  g.addColorStop(0.5, HEX.midnight);
+  g.addColorStop(1, '#2C2352');
+  ctx.fillStyle = g;
+  pixelCircle(ctx, mx + 4, top + 31, 6);
+}
+
 // Sunset helpers: colour bands with soft edges, and the setting sun.
 const SUNSET_4 = [
   [0.0, HEX.deepPurple],
@@ -323,6 +345,15 @@ export const SKIES = {
       ctx.fillStyle = g;
       ctx.fillRect(0, top, w, bottom - top);
       sunsetSun(ctx, w, bottom);
+    },
+  },
+  NS: {
+    name: 'Smooth night',
+    note: 'Black at the top fading smoothly to midnight blue and a hint of purple at the horizon, stars, a crescent moon',
+    smooth: true,
+    draw(ctx, w, top, bottom) {
+      smoothSky(ctx, w, top, bottom, [[0, HEX.black], [0.5, HEX.midnight], [1, '#2C2352']]);
+      nightStarsAndMoon(ctx, w, top, bottom);
     },
   },
   N: {

@@ -17,7 +17,29 @@ export const PERSON_H = 6;
 //     its bottom is `depth` px below the top. Only the arm, the cables and the
 //     load are solid; the space between the cables above the load is free.
 //   people: { x, floor: true } — standing on the floor inside a passage.
-export function buildWorld(level) {
+// Levels can be made of SECTIONS (from level 4; DECIDED: shuffled in loop 2):
+//   sections: [{ name, length, buildings, overhangs, people }]  with x measured
+//   from the start of the section; `sectionStart` = x where the first begins.
+//   Each section starts and ends in open air at a safe height, so they fit
+//   together in any order. `order` (optional) = the order to use (for loop 2).
+export function flattenSections(level, order = null) {
+  if (!level.sections) return level;
+  const seq = order ? order.map((i) => level.sections[i]) : level.sections;
+  let x = level.sectionStart ?? 200;
+  const out = { ...level, buildings: [], overhangs: [], people: [] };
+  for (const s of seq) {
+    for (const b of s.buildings || []) out.buildings.push({ ...b, x: b.x + x });
+    for (const o of s.overhangs || []) out.overhangs.push({ ...o, x: o.x + x });
+    for (const p of s.people || []) out.people.push({ ...p, x: p.x + x });
+    x += s.length;
+  }
+  out.helipad = { ...level.helipad, x: x + (level.helipad.x || 0) };
+  out.length = x + (level.helipad.x || 0) + level.helipad.w + 120;
+  return out;
+}
+
+export function buildWorld(levelIn, order = null) {
+  const level = flattenSections(levelIn, order);
   const solids = [];
   level.buildings.forEach((b, i) => {
     const shade = b.shade ?? i % 3;

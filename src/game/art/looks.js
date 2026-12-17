@@ -54,8 +54,10 @@ LOOKS.sunset = {
   windows: 'dusk',
 };
 LOOKS.night = {
-  name: 'Night (level 4, later)',
-  sky: 'N',
+  name: 'Night (level 4)',
+  // night details shown with this look on the picks page (the game uses level4.details)
+  details: { windows: true, warningLights: true, stars: true, plane: true, nightCars: true, streetLights: true, ambulance: true },
+  sky: 'NS', // smooth night sky (skies may be smooth since 2026-12-15)
   clouds: 'C',
   cloudTint: 'night',
   skyline: 'purple',
