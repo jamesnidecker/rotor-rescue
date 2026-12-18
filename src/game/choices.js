@@ -8,7 +8,7 @@ export const CHOICES = {
   // Sky and clouds are now set per level, in its look (src/game/art/looks.js).
   theme: 3, // Draft 3 — Sunny
   cabinet: 'B', // Score panels
-  logo: 'C', // Sunset stripes (no animation: Jozo, 2026-12-15)
+  logo: 'A', // Classic: yellow / red / purple (back to the original, Jozo 2026-12-18); no animation
   // Living-city details (picks page 2026-11-28)
   // Details for all levels; a level file can switch some on/off for itself (level.details).
   details: { birds: true, cars: true, antennaLights: true, palms: false, balloon: false, blimp: false, windows: false },
