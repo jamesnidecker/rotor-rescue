@@ -193,6 +193,6 @@ export const LEVEL_TRACKS = {
   skyPatrol: DRAFT_1,
   rooftopRun: DRAFT_2,
   happyHeli: DRAFT_3,
-  nightFlight: DRAFT_4, // level 4 (until picked)
+  nightFlight: DRAFT_4, // level 4 (approved by Jozo, 2026-12-18)
   moonlightRun: DRAFT_5,
 };

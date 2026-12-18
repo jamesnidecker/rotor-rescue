@@ -13,7 +13,7 @@ fixes a real problem found in playtesting.
 | 1 | City, morning | Buildings and gaps (tutorial) | ✅ done |
 | 2 | City, afternoon | Narrower gaps, crates | ✅ done |
 | 3 | City, sunset — building site | First tunnels and overhangs (static): unfinished skyscrapers with an open floor, construction cranes | ✅ approved by Jozo |
-| 4 | City, night (lit windows) | Longer tunnels: unfinished skyscrapers side by side, open floors at different heights; built in sections | ✅ built, to playtest |
+| 4 | City, night (lit windows) | Longer tunnels: unfinished skyscrapers side by side, open floors at different heights; built in sections | ✅ approved by Jozo (music: Night Flight) |
 | 5 | Harbour, foggy morning | Swinging crane hooks | |
 | 6 | Harbour, sunset | Crane hooks in tighter spots | |
 | 7 | Snowy mountain town, day | Birds flying across | |
@@ -54,6 +54,7 @@ fixes a real problem found in playtesting.
 
 ## Later (ideas parked, not in release 1)
 - Easy mode for younger kids (softer flying, smaller hitbox)
+- A rare "1UP" item to pick up (e.g. a heart or fuel can) in a tricky but fair spot in some levels — on top of the extra life every 10,000 points
 - Cosmetic extra helicopters / planes (design doc §12)
 - Levels 13–42 and the 2027 seasons (design doc §11)
 - Balloon, blimp and windows switching on (made, switched off; can return as per-level details)
