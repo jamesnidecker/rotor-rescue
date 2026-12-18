@@ -1,6 +1,6 @@
 # Rotor Rescue — Game Design
 
-**Version:** 0.34 · 2026-12-18
+**Version:** 0.35 · 2026-12-18
 **Studio:** 8Blip Arcade
 **App Store title:** Rotor Rescue · **Subtitle (proposal):** 8-bit Heli Rescue Arcade
 **Replaces:** the dodge game as game #1 (the dodge game moves to "later")
@@ -37,7 +37,7 @@ Fly a rescue helicopter through a city full of obstacles. Pick up people and goo
 - **Lose a life:** touching anything (buildings, tunnel walls, ground, ceiling, moving obstacles) = crash.
 - **Forgiving crashes:** the crash area is slightly smaller than the helicopter sprite, so scraping past feels fair.
 - **Start:** 3 lives.
-- **Extra life:** every X points (proposal: every 10,000, tune in testing).
+- **Extra life:** every 10,000 points, max 5 lives — DECIDED (Jozo, 2026-12-18).
 - **Game over:** 0 lives → score is final → back to level 1.
 - Levels should be short (aim: 40–50 seconds each).
 
@@ -213,6 +213,7 @@ Each update: new location(s), one new obstacle type, one new music track, new se
 | 0.7 | 2026-11-23 | Locked: 10 levels per update, cap 42. Level 12 is a neon futuristic city finale. |
 | 0.8 | 2026-11-23 | Name locked: Rotor Rescue. Build brief for milestone 1 written. |
 | 0.9 | 2026-11-23 | Locked: portrait, iPad arcade cabinet frame. Added difficulty target with measurable playtest targets, sawtooth curve and a local-only playtest stats screen. Copied into the repo's `docs/` folder on 2026-11-24; build order now lives in the playbook. |
+| 0.35 | 2026-12-18 | DECIDED (Jozo): **extra life every 10,000 points, max 5 lives.** Awarded on the score screen after landing (when the points are banked), so points lost in a crash never give a life; "1UP!" in green + 1UP jingle (A Classic 1UP in the game, B Power-up sweep on the picks page). HUD shows up to 5 life icons. |
 | 0.34 | 2026-12-18 | Logo changed back to A "Classic" (chunky 3D letters: yellow, red depth edge, purple shadow) — Jozo. Still no letter animation. The cabinet panel logo follows. |
 | 0.33 | 2026-12-17 | **Level 4 "City, night"** built — the first level made of **sections** (for the loop-2 shuffle): long open floor → open floors in a row stepping up and down → rescue between two tunnels + a crane → the longest, narrowest open floor. Smooth night sky (black → midnight, stars, crescent moon), dark buildings with lit windows. Night details (Jozo: "all suggestions are good"): blinking red warning lights on tall roofs and crane arms, twinkling stars, a far plane (only its lights), cars with headlights/taillights, streetlights with pools of light, an ambulance with flashing lights by the helipad, windows switching on. Searchlights and neon signs left out on purpose (lasers and neon belong to level 12). Night music drafts: Night Flight (in the game until picked), Moonlight Run. |
 | 0.32 | 2026-12-16 | Jozo: "I love level 3" (building site) — approved. |

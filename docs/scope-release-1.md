@@ -27,7 +27,7 @@ fixes a real problem found in playtesting.
 - Tap / hold / let go, hover gauge, soft ceiling, forgiving hitbox ✅
 - People and crates to pick up, PERFECT RESCUE bonus, helipad ✅
 - 3 lives, GAME OVER → title screen ✅
-- **Extra life every 10,000 points ("1UP!")** (design doc §4) — to build
+- **Extra life every 10,000 points ("1UP!"), max 5 lives** ✅ (awarded on the score screen when the points are banked)
 - **After level 12: loop back to level 1, faster** (+15% per loop, max +45%, "LOOP 2" banner) — to build
 - **Pickup spots vary per run** (2–3 possible spots per pickup) — to build
 - **From loop 2: building sections shuffled** from hand-made pieces — to build (DECIDED: in release 1)

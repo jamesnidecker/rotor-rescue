@@ -291,6 +291,20 @@ export const SFX = {
       ],
     },
   },
+  oneUp: {
+    label: 'Extra life (1UP!) jingle',
+    A: {
+      name: 'Classic 1UP',
+      v: seq(['E5', 'G5', 'E6', 'C6', 'D6', 'G6'].map((x) => [x, 0.09]), 'square', 0.22),
+    },
+    B: {
+      name: 'Power-up sweep',
+      v: [
+        { wave: 'pulse25', f0: 400, f1: 1600, dur: 0.35, vol: 0.22 },
+        ...seq([['C6', 0.1], ['E6', 0.1], ['G6', 0.1], ['C7', 0.4]], 'square', 0.2, 0.35),
+      ],
+    },
+  },
   click: {
     label: 'Menu button',
     A: { name: 'Tick', v: [{ wave: 'square', f0: 1500, dur: 0.025, vol: 0.2 }] },

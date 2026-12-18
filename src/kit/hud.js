@@ -6,7 +6,7 @@ export const HUD_H = 24;
 
 // Classic arcade HUD bar, fixed to the screen:
 //   1UP        LEVEL 01            [II]
-//   000000     ▲▲▲      ■ 0/5
+//   000000     ▲▲▲      ■ 0/5      (up to 5 life icons, 9 px apart)
 // opts: { score, level, lives, maxLives, lifeIcon(scene,x,y), counterIcon(scene,x,y),
 //         counterTotal, meter (bool: small bar after LEVEL), onPause, depth }
 export function createHud(scene, opts) {
@@ -24,7 +24,7 @@ export function createHud(scene, opts) {
 
   const lives = [];
   for (let i = 0; i < (opts.maxLives ?? 3); i++) {
-    lives.push(ui(opts.lifeIcon(scene, 60 + i * 12, 14)));
+    lives.push(ui(opts.lifeIcon(scene, 60 + i * 9, 14)));
   }
 
   let counter = null;

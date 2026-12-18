@@ -12,6 +12,8 @@ import {
   HELI_H,
   HELI_SCREEN_X,
   START_LIVES,
+  EXTRA_LIFE_EVERY,
+  MAX_LIVES,
   POINTS_PERSON,
   POINTS_HELIPAD,
 } from '../config.js';
@@ -51,7 +53,8 @@ export default class GameScene extends Phaser.Scene {
 
   init(data) {
     // A "run" = one game from 3 lives to GAME OVER. Score is one running total.
-    this.run = data.fresh || !data.run ? { score: 0, lives: START_LIVES, level: startLevel() } : data.run;
+    this.run = data.fresh || !data.run ? { score: 0, lives: START_LIVES, level: startLevel(), nextLifeAt: EXTRA_LIFE_EVERY } : data.run;
+    this.run.nextLifeAt ??= EXTRA_LIFE_EVERY;
   }
 
   create() {
@@ -178,7 +181,7 @@ export default class GameScene extends Phaser.Scene {
     this.hud = createHud(this, {
       score: this.run.score,
       level: this.run.level,
-      maxLives: START_LIVES,
+      maxLives: MAX_LIVES,
       lifeIcon,
       counterIcon: personIcon,
       counterTotal: this.world.people.length,
@@ -562,7 +565,16 @@ export default class GameScene extends Phaser.Scene {
     const o = (obj) => obj.setScrollFactor(0).setDepth(MENU_DEPTH);
     const top = 72;
     const hasCrates = this.world.people.some((q) => q.kind === 'crate');
-    const h = (perfect ? 176 : 148) + (hasCrates ? 16 : 0);
+    // Extra lives: one for every 10,000 points banked (max 5 lives).
+    let oneUps = 0;
+    while (this.run.score >= this.run.nextLifeAt) { // score already includes this landing
+      this.run.nextLifeAt += EXTRA_LIFE_EVERY;
+      if (this.run.lives < MAX_LIVES) {
+        this.run.lives++;
+        oneUps++;
+      }
+    }
+    const h = (perfect ? 176 : 148) + (hasCrates ? 16 : 0) + (oneUps ? 16 : 0);
     o(this.add.rectangle(12, top, GAME_W - 24, h, PAL.white).setOrigin(0));
     o(this.add.rectangle(14, top + 2, GAME_W - 28, h - 4, PAL.black).setOrigin(0));
     let y = top + 12;
@@ -594,6 +606,14 @@ export default class GameScene extends Phaser.Scene {
     row('HELIPAD', score6(POINTS_HELIPAD));
     y += 4;
     row('SCORE', score6(this.run.score));
+    if (oneUps) {
+      y += 4;
+      const up = o(centerText(this, y, oneUps > 1 ? `1UP! X${oneUps}` : '1UP!', PAL.green));
+      blink(this, up);
+      y += 12;
+      this.updateHud();
+      this.time.delayedCall(1500, () => sound.play('oneUp'));
+    }
 
     // The player decides when to go on. TAP TO CONTINUE appears after a short
     // moment, so a tap that was meant for flying doesn't skip the score.

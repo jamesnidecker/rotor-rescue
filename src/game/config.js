@@ -14,6 +14,10 @@ export const HELI_H = 10;
 export const HELI_SCREEN_X = 40; // left edge of the heli, in screen pixels
 
 export const START_LIVES = 3;
+// Extra life ("1UP!") every 10,000 points, at most 5 lives (Jozo, 2026-12-18).
+// Awarded on the score screen, when the points are banked at the helipad.
+export const EXTRA_LIFE_EVERY = 10000;
+export const MAX_LIVES = 5;
 
 // Scoring (design doc §5).
 export const POINTS_PERSON = 100;

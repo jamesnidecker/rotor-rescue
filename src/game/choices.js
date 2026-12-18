@@ -25,6 +25,7 @@ export const CHOICES = {
     bump: 'B', // Soft thud
     victory: 'C', // Happy landing
     gameOver: 'C', // Falling arpeggio
+    oneUp: 'A', // Classic 1UP — Claude's pick until the kids choose
   },
 };
 

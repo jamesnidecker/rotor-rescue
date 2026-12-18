@@ -77,7 +77,7 @@ export function drawCabinet(g, side, w, h, data, styleKey = 'A', heliFrame = nul
     } else {
       centre(g, w, 'LV', 30, HEX.cyan);
       centre(g, w, String(data.level || 1).padStart(2, '0'), 42, HEX.yellow);
-      for (let i = 0; i < (data.lives ?? 3); i++) if (heliFrame) drawSprite(g, heliFrame, Math.round((w - 16) / 2), 70 + i * 14);
+      for (let i = 0; i < (data.lives ?? 3); i++) if (heliFrame) drawSprite(g, heliFrame, Math.round((w - 16) / 2), 66 + i * 12);
       stacked(g, w, 'RESCUE', 130, HEX.white);
     }
     sunsetStripes(g, w, h);
